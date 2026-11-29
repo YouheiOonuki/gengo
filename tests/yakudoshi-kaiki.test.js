@@ -163,3 +163,21 @@ test('紙で本文を隠すのは、hidden でない main の直の .print-area 
   assert.match(html, /<section class="card print-area col-out" id="sheet"[^>]* hidden>/);
   assert.match(html, /<section class="print-area" id="year-sheet"/);
 });
+
+// 型 A（yorozu-plans D912・Q-1148。形は Q-1142）: <main> の最初の段落は答えの文、「▶ …」のリンクの段落はその次
+function firstTwo(html) {
+  const main = html.slice(html.indexOf('<main'));
+  return [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].slice(0, 2).map((m) => m[1]);
+}
+
+test('厄年の使い方の最初の段落は答えの文、リンクはその次。年齢と生まれ年は値と合う（Q-1148、D912）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../yakudoshi/guide.html'), 'utf8');
+  assert.deepEqual(firstTwo(html), [
+    '厄年は、多くの寺社で数え年（その年の西暦から生まれ年を引いて 1 を足した年齢）で数え、本厄は男性が 25・42・61 歳、女性が 19・33・37 歳です。2027年（令和9年）の大厄は、男性が 1986年（昭和61年）、女性が 1995年（平成7年）生まれです。',
+    '<a href="./">▶ 厄年・還暦 早見表</a>']);
+  const v = K.yakudoshi.value.kazoe;
+  assert.deepEqual(v.male, [25, 42, 61]);
+  assert.deepEqual(v.female.slice(0, 3), [19, 33, 37]);
+  assert.equal(2027 - v.taiyaku.male + 1, 1986);
+  assert.equal(2027 - v.taiyaku.female + 1, 1995);
+});
