@@ -18,8 +18,8 @@ const SITE = 'https://yorozu-craft.com/gengo/';
 const DATA_URL = SITE + 'data/';
 const REPO_URL = 'https://github.com/YouheiOonuki/gengo';
 // 学年早見表を書き出す年度の範囲（年度は 4 月 1 日〜翌年 3 月 31 日）。範囲を広げるときはここだけ直す
-export const FY_FROM = 2020;
-export const FY_TO = 2035;
+const FY_FROM = 2020;
+const FY_TO = 2035;
 
 const head = (title, file, page) => ({
   title,
@@ -62,7 +62,7 @@ const STAGE = { e: '小学', j: '中学', h: '高校', u: '大学', m: '修士',
 const KINDER = { k3: '年少（3 歳児）', k4: '年中', k5: '年長' };
 const gradeName = key => KINDER[key] || STAGE[key[0]] + ' ' + key.slice(1) + ' 年';
 
-export function buildGakunen(generated = today()) {
+function buildGakunen(generated = today()) {
   const laws = ['schoolEntry', 'schoolYear', 'kindergarten', 'schoolLength', 'gradSchoolLength', 'universityYear'];
   const years = [];
   for (let fy = FY_FROM; fy <= FY_TO; fy++) {
