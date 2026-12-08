@@ -46,7 +46,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 |------|------------|---------|
 | 改元のとき | 政令の公布・施行日 | `constants.js` の `ERAS`（末尾に足し、直前の元号に `end`）、`tests/calc.test.js` の境目、`guide.html`・`en/guide.html` の早見・更新履歴 |
 | 年に 1 回 | 年齢早見表の年の選択肢（今年＋10 年まで自動）が足りているか | `main.js` |
-| 毎年 12 月 | 厄年・還暦 早見表の `<title>` の年（今は「2026・2027（令和8・9年）」）を翌年と翌々年に。表そのものは今日の日付から自動 | `yakudoshi/index.html` |
+| 毎年 12 月 | 厄年・還暦 早見表の `<title>` の年（今は「2027・2028（令和9・10年）」）を翌年と翌々年に。表そのものは今日の日付から自動 | `yakudoshi/index.html` |
 | 年に 1 回 | 厄年・年祝い・回忌の出典のページ（`sources`）が変わっていないか。特に各寺社の令和 N 年の厄年表 | 厄年・年祝いは youheioonuki.github.io の `tools/common/calc/yakudoshi.js`（正本。`node tools/sync-common.mjs --calc` で配る）、回忌は `constants.js` の `checked`、`yakudoshi/guide.html`・`kaiki/guide.html` |
 | 毎年 3 月（新年度の前） | 学年早見表の `<title>` の年度（「2026年度（令和8年度）」）と、使い方ページの FAQ「2026年度の小学 1 年生は何年生まれ？」の年と答え（表そのものは今日の日付から自動）。英語版の FAQ「Which grade is a child born in 2019 in Japan?」（2026–27 の答え）も | `gakunen/index.html`・`gakunen/guide.html`・`en/school-grades/guide.html`（JSON-LD と本文の両方）、`tests/school-grades-en.test.js` |
 
