@@ -49,6 +49,8 @@ const EXPECT = {
   'gakunen/rireki.html': checkedOf(...Object.values(G.VALUES), CONSTANTS.ageLaw),
   // 厄年・年祝いの寺社のページ（yakudoshi-calc.js）
   'yakudoshi/index.html': checkedOf(...Object.values(Y.VALUES)),
+  // 回忌・中陰の寺院・宗派のページ（Q-1980）
+  'kaiki/index.html': checkedOf(CONSTANTS.kaiki, CONSTANTS.chuin),
 };
 // 比べないページと理由（日付は動かさない）
 const NOT_TIED = {
