@@ -12,10 +12,10 @@
     "gakunen/index.html": "gakunen/guide.html",
     "gakunen/rireki.html": "gakunen/guide.html",
     "kaiki/index.html": "kaiki/guide.html",
-    "yakudoshi/index.html": "yakudoshi/guide.html"
+    "yakudoshi/index.html": "yakudoshi/guide.html",
+    "nenpyo/index.html": "nenpyo/guide.html"
   },
   "skip": {
-    "nenpyo/index.html": "画面の最終確認日 2026-10-03 は、nenpyo/guide.html の枝のいちばん古い checked（toshiiwai の 2026-09-25。神社本庁の頁が 11-16・11-20 に 503 で開けなかった）と合わない。日付は変えない（Q-1980 の (3)。guide-date-links.test.js の NOT_TIED と同じ訳）",
     "en/guide.html": "英語の頁。日本語の使い方の頁 3 枚（Q-1980）の外",
     "en/school-grades/guide.html": "英語の頁。日本語の使い方の頁 3 枚（Q-1980）の外"
   }

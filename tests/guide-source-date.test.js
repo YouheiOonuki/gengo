@@ -1,6 +1,7 @@
 // 出典ごとの確かめた日を、画面の確認日と突き合わせる（yorozu-plans D1633・Q-1980。seido-keisan の Q-1979 と同じ形）。
-//   (1) 使い方の頁の出典の一覧: 頁の枝の checked が、頁の「最終確認日」と違う出典の行にだけ、
-//       「確認日 <time datetime="その日">その日</time>」が在る。同じ日の行には日付を置かない（頁の最終確認日がその行の日付）
+//   (1) 使い方の頁の出典の一覧: 頁の枝の checked が、頁の「最終確認日」より新しい出典の行にだけ、
+//       「確認日 <time datetime="その日">その日</time>」が在る。同じ日の行には日付を置かない（頁の最終確認日がその行の日付）。
+//       頁の最終確認日より古い行が在れば落ちる（頁の日付は、いちばん古い確かめた日。D1634・Q-1983）。1 つの url が複数の枝の出典なら古いほう（D1635）
 //   (2) 計算の画面の 1 つの確認日: 対になる使い方の頁の枝のうち、いちばん古い checked と同じ
 // gengo の値は constants.js の枝（最上位の名前）ごとに url・checked を持つ（gakunen-calc.js・yakudoshi-calc.js の値も constants.js が指す）。
 // 同じ url（e-Gov の民法・学校教育法など）を複数の枝が持つので、頁と枝の対応は url では決めず、同じフォルダの guide-source-date.values.json が名前で持つ:
@@ -140,7 +141,7 @@ test('出典の url を href に持つ頁と「最終確認日は」を持つ頁
 });
 
 for (const p of Object.keys(rows)) {
-  test(`${p}: 枝の checked が頁の最終確認日と違う出典の行にだけ、その確認日が在る`, () => {
+  test(`${p}: 枝の checked が頁の最終確認日より新しい出典の行にだけ、その確認日が在る（古い行は無い）`, () => {
     const want = wantOf(p);
     const list = handList(p);
     const hrefs = new Set([...list.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => unamp(m[1])));
@@ -154,7 +155,8 @@ for (const p of Object.keys(rows)) {
       assert.ok(branch(name).some((o) => o.urls.some((u) => hrefs.has(u))), `${p} の一覧に枝 ${name} の url の行が無い（rows から外す）`);
     }
     const pd = pageDate(p);
-    const expect = Object.fromEntries(Object.entries(listed).filter(([, d]) => d !== pd));
+    for (const [u, d] of Object.entries(listed)) assert.ok(d >= pd, `${p} の ${u} の行は ${d} に確かめた出典で、頁の最終確認日 ${pd} より古い（頁の日付を古いほうに合わせる）`);
+    const expect = Object.fromEntries(Object.entries(listed).filter(([, d]) => d > pd));
     const { found, times } = datesInList(list);
     assert.deepEqual(found, expect, `${p}: 頁の最終確認日 ${pd}`);
     assert.equal(times, Object.keys(found).length, `${p}: 出典の一覧に「確認日」の付かない <time> が在る`);
