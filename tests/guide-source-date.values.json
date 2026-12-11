@@ -1,0 +1,22 @@
+{
+  "scan": ["constants.js", "gakunen-calc.js", "yakudoshi-calc.js"],
+  "rows": {
+    "guide.html": ["ERAS", "preMeiji", "gregorianAdoption", "eraLaw", "ageLaw", "civilCode143", "schoolEntry", "schoolYear"],
+    "gakunen/guide.html": ["schoolEntry", "schoolYear", "ageLaw", "civilCode143", "gradSchoolLength"],
+    "nenpyo/guide.html": ["schoolEntry", "kindergarten", "schoolYear", "adultAge", "civilCode143", "ageLaw", "pensionAge", "retirementAge", "toshiiwai"],
+    "kaiki/guide.html": ["kaiki", "chuin"],
+    "yakudoshi/guide.html": ["yakudoshi", "toshiiwai"]
+  },
+  "screens": {
+    "index.html": "guide.html",
+    "gakunen/index.html": "gakunen/guide.html",
+    "gakunen/rireki.html": "gakunen/guide.html",
+    "kaiki/index.html": "kaiki/guide.html",
+    "yakudoshi/index.html": "yakudoshi/guide.html",
+    "nenpyo/index.html": "nenpyo/guide.html"
+  },
+  "skip": {
+    "en/guide.html": "英語の頁。日本語の使い方の頁 3 枚（Q-1980）の外",
+    "en/school-grades/guide.html": "英語の頁。日本語の使い方の頁 3 枚（Q-1980）の外"
+  }
+}

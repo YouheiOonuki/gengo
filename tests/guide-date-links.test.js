@@ -49,12 +49,14 @@ const EXPECT = {
   'gakunen/rireki.html': checkedOf(...Object.values(G.VALUES), CONSTANTS.ageLaw),
   // 厄年・年祝いの寺社のページ（yakudoshi-calc.js）
   'yakudoshi/index.html': checkedOf(...Object.values(Y.VALUES)),
+  // 回忌・中陰の寺院・宗派のページ（Q-1980）
+  'kaiki/index.html': checkedOf(CONSTANTS.kaiki, CONSTANTS.chuin),
+  'nenpyo/guide.html': byLinks('nenpyo/guide.html'),
+  // 学校教育法・同施行規則・民法・年齢計算ニ関スル法律・国民年金法・高年齢者雇用安定法と神社本庁の年祝い（Q-1983。神社本庁の頁は 2026-12-11 も 503 で、年祝いの checked は 2026-09-25 のまま。ページの日付を古いほうに合わせた）
+  'nenpyo/index.html': checkedOf(CONSTANTS.schoolEntry, CONSTANTS.kindergarten, CONSTANTS.schoolYear, CONSTANTS.adultAge, CONSTANTS.civilCode143, CONSTANTS.ageLaw, CONSTANTS.pensionAge, CONSTANTS.retirementAge, CONSTANTS.toshiiwai),
 };
 // 比べないページと理由（日付は動かさない）
-const NOT_TIED = {
-  'nenpyo/guide.html': '年祝いの出どころの神社本庁「長寿を祝う神事」が 2026-11-16・2026-11-20 に 503（メンテナンス中）で開けなかった（Q-225・Q-380）。学校教育法・同施行規則は 2026-11-20 に開き直した。神社本庁の値の checked は 2026-09-25 のままで、ページの 2026-10-03 は最古と合わない',
-  'nenpyo/index.html': 'nenpyo/ に値ファイルが無い。出どころは nenpyo/guide.html と同じ（学校教育法・同施行規則は 2026-11-20、民法 4 条・国民年金法・高年齢者雇用安定法は 2026-10-03、神社本庁の年祝いは 2026-09-25 で 2026-11-20 も 503）で、ページの 2026-10-03 は最古と合わない（Q-380）',
-};
+const NOT_TIED = {};
 
 const pad = (n) => String(n).padStart(2, '0');
 // 「最終確認日」「Last checked」の直後（60 字以内）の日付を全部、ISO にして返す。<time> は datetime と表示も返す
