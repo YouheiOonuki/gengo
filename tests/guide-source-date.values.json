@@ -1,11 +1,11 @@
 {
   "scan": ["constants.js", "gakunen-calc.js", "yakudoshi-calc.js"],
   "rows": {
-    "guide.html": ["ERAS", "preMeiji", "gregorianAdoption", "eraLaw", "ageLaw", "civilCode143", "schoolEntry", "schoolYear"],
-    "gakunen/guide.html": ["schoolEntry", "schoolYear", "ageLaw", "civilCode143", "gradSchoolLength"],
-    "nenpyo/guide.html": ["schoolEntry", "kindergarten", "schoolYear", "adultAge", "civilCode143", "ageLaw", "pensionAge", "retirementAge", "toshiiwai"],
-    "kaiki/guide.html": ["kaiki", "chuin"],
-    "yakudoshi/guide.html": ["yakudoshi", "toshiiwai"]
+    "guide.html": { "values": ["constants.js"], "branches": ["ERAS", "preMeiji", "gregorianAdoption", "eraLaw", "ageLaw", "civilCode143", "schoolEntry", "schoolYear"] },
+    "gakunen/guide.html": { "values": ["constants.js"], "branches": ["schoolEntry", "schoolYear", "ageLaw", "civilCode143", "gradSchoolLength"] },
+    "nenpyo/guide.html": { "values": ["constants.js"], "branches": ["schoolEntry", "kindergarten", "schoolYear", "adultAge", "civilCode143", "ageLaw", "pensionAge", "retirementAge", "toshiiwai"] },
+    "kaiki/guide.html": { "values": ["constants.js"], "branches": ["kaiki", "chuin"] },
+    "yakudoshi/guide.html": { "values": ["constants.js"], "branches": ["yakudoshi", "toshiiwai"] }
   },
   "screens": {
     "index.html": "guide.html",
