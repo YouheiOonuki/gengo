@@ -1,7 +1,7 @@
 // ===========================
-// 学年早見表（gakunen/index.html）と履歴書の学歴 計算（gakunen/rireki.html）の画面
-// 計算は ../calc.js（gradeTable・gradeNumber・resumeHistory）、修業年限と法令は ../constants.js
-// 入力した生年月日は保存も送信もしない。英語版の学年早見表は ../en/school-grades/（同じ calc.js の関数を使う。履歴書の学歴は日本語だけ）
+// 学年早見表（gakunen/index.html）の画面
+// 計算は ../calc.js（gradeTable・gradeNumber・gradeByAge）、修業年限と法令は ../constants.js
+// 入力した生年月日は保存も送信もしない。英語版の学年早見表は ../en/school-grades/（同じ calc.js の関数を使う）
 // ===========================
 (function () {
   'use strict';
@@ -114,100 +114,4 @@
     render();
   }
   function doPrint() { window.print(); }
-
-  // ===== 履歴書の学歴 =====
-  var resOut = $('rireki-result');
-  if (resOut) {
-    var bIn = $('birth'), finalSel = $('final'), roninSel = $('ronin'), yearsBox = $('years');
-    var NAME = {
-      elementary: '小学校', junior: '中学校', high: '高等学校', senmon: '専門学校', tandai: '短期大学', kosen: '高等専門学校',
-      univ4: '大学', univ6: '大学', master: '大学院 修士課程', doctorLater: '大学院 博士後期課程', doctor6: '大学院 博士課程'
-    };
-    var GRAD = { master: 1, doctorLater: 1, doctor6: 1 };
-    var chosen = {};   // 学校ごとに選んだ在学年数（最終学歴を変えても残す）
-    var lastRows = [];
-
-    // 最終学歴の学校の並びと標準の年数（生年月日によらないので、仮の日付で calc.js に聞く）
-    var pathOf = function (final) {
-      var h = C.resumeHistory({ y: 2000, m: 5, d: 1 }, { final: final });
-      var list = [];
-      for (var i = 0; i < h.length; i += 2) list.push({ key: h[i].key, std: h[i + 1].date.y - h[i].date.y });
-      return list;
-    };
-    var buildYears = function () {
-      yearsBox.innerHTML = pathOf(finalSel.value).map(function (s) {
-        var max = Math.max(s.std + 4, 6), cur = chosen[s.key] || s.std, o = [];
-        for (var n = 1; n <= max; n++) o.push('<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + n + ' 年' + (n === s.std ? '（標準）' : '') + '</option>');
-        return '<div class="field"><label for="yr-' + s.key + '">' + esc(NAME[s.key]) + '</label><select id="yr-' + s.key + '" data-key="' + s.key + '">' + o.join('') + '</select></div>';
-      }).join('');
-    };
-
-    var renderR = function () {
-      var path = pathOf(finalSel.value);
-      var years = {}, changed = [];
-      path.forEach(function (s) {
-        var el = $('yr-' + s.key);
-        var v = el ? Number(el.value) : s.std;
-        years[s.key] = v;
-        if (v !== s.std) changed.push(NAME[s.key].replace('大学院 ', '') + ' ' + v + ' 年');
-      });
-      var ronin = Number(roninSel.value) || 0;
-      if (ronin) changed.unshift(ronin + ' 浪');
-      window.YorozuScreen.detailsSummary({ 'opt-years': changed.length ? changed.join('・') : 'なし' });
-
-      var b = readBirth(bIn);
-      if (!b) { resOut.innerHTML = '<p class="empty">—</p>'; lastRows = []; return; }
-      if (b.error) { resOut.innerHTML = '<p class="field-error">' + esc(b.error) + '</p>'; lastRows = []; return; }
-      var h = C.resumeHistory(b.date, { final: finalSel.value, years: years, ronin: ronin });
-      lastRows = h.map(function (r) {
-        var w = C.eraOf(r.date);
-        return {
-          sei: r.date.y + '年', wa: w ? C.formatEraYear(w.era, w.year) : '', m: r.date.m + '月',
-          what: NAME[r.key] + ' ' + (r.event === 'in' ? '入学' : (GRAD[r.key] ? '修了' : '卒業'))
-        };
-      });
-      var last = h[h.length - 1];
-      var html = '<p class="big"><strong>' + esc(lastRows[lastRows.length - 1].sei + lastRows[lastRows.length - 1].m) + '</strong> ' +
-        esc(NAME[last.key] + (GRAD[last.key] ? ' 修了' : ' 卒業')) + '</p>';
-      html += '<p class="small">' + esc(ymd(b.date) + '（' + wareki(b.date) + '）生まれ・' + hayaText(b.date)) + '</p>';
-      html += '<div class="table-wrap"><table class="hist-table rireki-table"><thead><tr><th scope="col">西暦</th><th scope="col">和暦</th><th scope="col">月</th><th scope="col">学歴</th></tr></thead><tbody>';
-      html += lastRows.map(function (r) {
-        return '<tr><td>' + esc(r.sei) + '</td><td>' + esc(r.wa) + '</td><td>' + esc(r.m) + '</td><td>' + esc(r.what) + '</td></tr>';
-      }).join('');
-      html += '</tbody></table></div>';
-      html += '<p class="inline-row copy-row"><button type="button" class="btn" data-copy="sei">西暦でコピー</button><button type="button" class="btn" data-copy="wa">和暦でコピー</button><span class="small" id="copied" role="status"></span></p>';
-      html += '<p class="small">この計算は目安です。学校名を足して使ってください。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>';
-      resOut.innerHTML = html;
-      window.yzUsed?.();
-    };
-
-    // コピー: 1 行 1 項目、年・月・学歴をタブで区切る（表計算の履歴書にそのまま貼れる）
-    resOut.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-copy]');
-      if (!btn || !lastRows.length) return;
-      var k = btn.getAttribute('data-copy');
-      var text = lastRows.map(function (r) { return r[k] + '\t' + r.m + '\t' + r.what; }).join('\n');
-      var done = function () { var s = $('copied'); if (s) s.textContent = 'コピーしました'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-      else { fallbackCopy(text); done(); }
-    });
-    var fallbackCopy = function (text) {
-      var ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (err) { /* コピーできない環境では何もしない */ }
-      document.body.removeChild(ta);
-    };
-
-    yearsBox.addEventListener('change', function (e) {
-      var k = e.target.getAttribute('data-key');
-      if (k) chosen[k] = Number(e.target.value);
-      renderR();
-    });
-    finalSel.addEventListener('change', function () { buildYears(); renderR(); });
-    roninSel.addEventListener('change', renderR);
-    bIn.addEventListener('input', renderR);
-    buildYears();
-    renderR();
-  }
 })();

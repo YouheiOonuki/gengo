@@ -155,73 +155,10 @@ test('学年: 4 月 2 日〜翌年 4 月 1 日生まれが同じ学年', () => {
   assert.equal(pick('university', 'out'), '2013-03-31');
 });
 
-test('干支', () => {
-  assert.equal(C.eto(2026).kanji, '丙午');
-  assert.equal(C.eto(1966).kanji, '丙午');
-  assert.equal(C.eto(1984).kanji, '甲子');
-  assert.equal(C.eto(2024).kanji, '甲辰');
-  assert.equal(C.eto(2024).animalEn, 'Dragon');
-  assert.equal(C.eto(1989).kana, 'つちのとみ');
-});
-
-test('恵方（十干で決まる。農林水産省・国会図書館レファレンスの表。ROADMAP 7.183 Q-081）', () => {
-  assert.deepEqual(C.ehou(2025), { stem: '乙', at: '庚', dir: '西南西' });
-  assert.deepEqual(C.ehou(2026), { stem: '丙', at: '丙', dir: '南南東' });
-  assert.deepEqual(C.ehou(2027), { stem: '丁', at: '壬', dir: '北北西' });
-  for (let y = 1900; y < 2100; y++) {
-    assert.equal(C.ehou(y).stem, C.eto(y).kanji[0], `${y} の十干は干支と同じ`);
-    assert.equal(C.ehou(y).at + C.ehou(y).dir, C.ehou(y + 5).at + C.ehou(y + 5).dir, `${y} と ${y + 5}（甲と己のような 5 つ違いの十干）は同じ方位`);
-  }
-});
-
-test('guide.html の恵方の節（#q-eho）が ehou と同じ', () => {
-  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'guide.html'), 'utf8');
-  const sec = html.match(/<article class="card content" id="q-eho">([\s\S]*?)<\/article>/)[1];
-  const rows = [...sec.matchAll(/<tr><td>(.)・(.)<\/td><td>(.+?)（(.)の方位）<\/td><td>(\d{4})年・(\d{4})年<\/td><\/tr>/g)];
-  assert.equal(rows.length, 5);
-  const seen = new Set();
-  for (const [, s1, s2, dir, at, y1, y2] of rows) {
-    for (const [s, y] of [[s1, +y1], [s2, +y2]]) {
-      assert.deepEqual(C.ehou(y), { stem: s, at, dir }, `${y}（${s}）`);
-      seen.add(s);
-    }
-  }
-  assert.equal(seen.size, 10, '十干の 10 個が 1 回ずつ');
-  const e = C.ehou(2027);
-  assert.ok(sec.includes(`2027年の恵方は${e.dir}です。2027年は${C.eto(2027).kanji}の年で、${e.stem}の年は${e.at}の方位（${e.dir}）が恵方になります。`));
-});
-
-test('年齢早見表', () => {
-  const rows = C.ageTable(2026, 100);
-  assert.equal(rows.length, 101);
-  assert.equal(rows[0].birthYear, 2026);
-  assert.equal(rows[0].after, 0);
-  const r89 = rows.find(r => r.birthYear === 1989);
-  assert.equal(r89.after, 37); assert.equal(r89.before, 36);
-  assert.deepEqual(r89.eras.map(e => e.era.key), ['showa', 'heisei']);
-  assert.equal(rows[100].birthYear, 1926);
-  assert.equal(C.ageTable(2026, 500).length, 131);
-});
-
 test('constants: 法令・出典に URL と確認日がある', () => {
   for (const [key, c] of Object.entries(K)) {
     if (key === 'ERAS') continue;
     assert.ok(c.source && c.url && c.checked, `${key} に source / url / checked が無い`);
     assert.match(c.checked, /^\d{4}-\d{2}-\d{2}$/);
   }
-});
-
-test('英語 2 枚の title と使い方の description（Q-982、ROADMAP 7.260 の追補の 4、D746。字は関門を通したまま）', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
-  const title = (h) => h.match(/<title>([\s\S]*?)<\/title>/)[1];
-  const desc = (h) => h.match(/<meta name="description" content="([^"]*)">/)[1];
-  const idx = read('en/index.html');
-  const guide = read('en/guide.html');
-  assert.equal(title(idx), 'Japanese Year Converter: Era Year to Western Year | yorozu-craft');
-  assert.equal(title(guide), 'Japanese Era Years Explained: Reiwa, Heisei, Showa | yorozu-craft');
-  assert.equal(desc(guide), 'How Japanese era years work: Reiwa + 2018, Heisei + 1988, Showa + 1925. What gannen means, and how age and the school year are counted. With official sources.');
-  assert.ok(title(idx).length <= 65 && title(guide).length <= 65);
-  assert.ok(desc(guide).length <= 160);
 });

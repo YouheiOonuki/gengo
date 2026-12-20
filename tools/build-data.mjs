@@ -45,7 +45,7 @@ export function today() {
 export function buildGengo(generated = today()) {
   const laws = ['gregorianAdoption', 'eraLaw'];
   const data = {
-    ...head('元号表（明治〜令和の始まりと終わりの日）', 'gengo.json', ''),
+    ...head('元号表（明治〜令和の始まりと終わりの日）', 'gengo.json', 'gakunen/'),
     generated_from: 'constants.js の ERAS（tools/build-data.mjs で書き出し）',
     checked: latest([...K.ERAS.map(e => e.checked), ...laws.map(k => K[k].checked)]),
     generated,

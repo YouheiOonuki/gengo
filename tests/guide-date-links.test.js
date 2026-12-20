@@ -12,7 +12,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const CONSTANTS = require('../constants.js');
 const G = require('../gakunen-calc.js');
-const Y = require('../yakudoshi-calc.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -37,20 +36,9 @@ const byLinks = (p) => () => oldest(outLinks(read(p)).flatMap((u) => checkedByUr
 const checkedOf = (...vs) => () => oldest(vs.map((v) => v.checked));
 
 const EXPECT = {
-  'guide.html': byLinks('guide.html'),
-  'en/guide.html': byLinks('en/guide.html'),
   'gakunen/guide.html': byLinks('gakunen/guide.html'),
-  'kaiki/guide.html': byLinks('kaiki/guide.html'),
-  'yakudoshi/guide.html': byLinks('yakudoshi/guide.html'),
-  // 「根拠は元号を改める政令と国立公文書館の改元の記録など」
-  'index.html': checkedOf(...CONSTANTS.ERAS),
   // 学校教育法・同施行規則・大学院設置基準（gakunen-calc.js）と年齢計算ニ関スル法律
   'gakunen/index.html': checkedOf(...Object.values(G.VALUES), CONSTANTS.ageLaw),
-  'gakunen/rireki.html': checkedOf(...Object.values(G.VALUES), CONSTANTS.ageLaw),
-  // 厄年・年祝いの寺社のページ（yakudoshi-calc.js）
-  'yakudoshi/index.html': checkedOf(...Object.values(Y.VALUES)),
-  // 回忌・中陰の寺院・宗派のページ（Q-1980）
-  'kaiki/index.html': checkedOf(CONSTANTS.kaiki, CONSTANTS.chuin),
   'nenpyo/guide.html': byLinks('nenpyo/guide.html'),
   // 学校教育法・同施行規則・民法・年齢計算ニ関スル法律・国民年金法・高年齢者雇用安定法と神社本庁の年祝い（Q-1983。神社本庁の頁は 2026-12-11 も 503 で、年祝いの checked は 2026-09-25 のまま。ページの日付を古いほうに合わせた）
   'nenpyo/index.html': checkedOf(CONSTANTS.schoolEntry, CONSTANTS.kindergarten, CONSTANTS.schoolYear, CONSTANTS.adultAge, CONSTANTS.civilCode143, CONSTANTS.ageLaw, CONSTANTS.pensionAge, CONSTANTS.retirementAge, CONSTANTS.toshiiwai),
