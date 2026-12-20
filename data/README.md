@@ -1,6 +1,6 @@
 # 元号表・学年早見表のデータ（CC0）
 
-[和暦・年齢早見](https://yorozu-craft.com/gengo/)と[学年早見表](https://yorozu-craft.com/gengo/gakunen/)と同じ中身を、ほかの道具で使える形で置いています。
+[学年早見表](https://yorozu-craft.com/gengo/gakunen/)と同じ元号と学年の中身を、ほかの道具で使える形で置いています。
 
 | ファイル | URL | 中身 |
 |---------|-----|------|
@@ -12,7 +12,7 @@
 このフォルダのデータは **CC0 1.0**（パブリック・ドメイン提供）です。全文は `LICENSE`。表示の義務はありませんが、使うときに次のように書いてもらえると助かります。
 
 ```
-出典: 和暦・年齢早見（yorozu-craft） https://yorozu-craft.com/gengo/
+出典: 学年早見表（yorozu-craft） https://yorozu-craft.com/gengo/gakunen/
 ```
 
 このリポジトリのコード（`calc.js`・`tools/` など）は MIT License（リポジトリ直下の `LICENSE`）のままです。

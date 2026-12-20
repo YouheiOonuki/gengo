@@ -133,24 +133,12 @@ test('幅の広い表は、送れる箱に包まれ、名前の先（data-scroll
   assert.ok(m, 'school names table');
   assert.ok(g.includes(`id="${m[1]}"`), m[1]);
   assert.match(g, /<script src="\.\.\/\.\.\/scroll-box\.js"><\/script>/);
-  const js = read('main.js');
-  const h = js.match(/<div class="hayami-cols" data-scroll-label="([^"]+)">/);
-  assert.ok(h, 'age chart');
-  assert.ok(js.includes(`<h3 class="hayami-title" id="${h[1]}">`), h[1]);
-  assert.match(js, /YorozuScrollBox\.watch\(/);
-  for (const [f, src] of [['index.html', './'], ['en/index.html', '../']]) {
-    const html = read(f);
-    assert.ok(html.indexOf(`<script src="${src}scroll-box.js"></script>`) !== -1, f);
-    assert.ok(html.indexOf(`${src}scroll-box.js`) < html.indexOf(`${src}main.js`), f + ': main.js より前');
-  }
-  assert.doesNotMatch(g + js, /(table-wrap|hayami-cols)"[^>]*(tabindex|role=|aria-labelledby)/);
-  assert.match(read('style.css'), /@media screen \{ \.hayami-cols \{ overflow-x: auto; \} \}/);
+  assert.doesNotMatch(g, /table-wrap"[^>]*(tabindex|role=|aria-labelledby)/);
 });
 
-// Q-544: 320 幅であふれるのに名前の先が無かった 3 つの表（英語の元号の表・日英の学年早見表）。名前は今ある見出しを指す
-test('320 幅であふれる 3 つの表の箱に、今ある見出しを指す data-scroll-label と、表を組む script より前の scroll-box.js', () => {
+// Q-544: 320 幅であふれるのに名前の先が無かった表（日英の学年早見表）。名前は今ある見出しを指す
+test('320 幅であふれる表の箱に、今ある見出しを指す data-scroll-label と、表を組む script より前の scroll-box.js', () => {
   for (const [f, id, src, js] of [
-    ['en/index.html', 'h-eras', '../', '../main.js'],
     ['gakunen/index.html', 'sheet-title', '../', './gakunen.js'],
     ['en/school-grades/index.html', 'sheet-title', '../../', './school-grades.js'],
   ]) {
