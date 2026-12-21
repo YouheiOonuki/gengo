@@ -12,6 +12,8 @@
 .np-row-btns .btn { line-height: 1.4; }   /* 共通の font: inherit で行間 1.7 になった分を戻す（3 画面以内: SCREEN 2 章） */
 .np-controls label.inline, #opt-events label.inline { display: flex; }
 
+.example-line { margin: 0 0 var(--sp-2); font-size: var(--fs-s); color: var(--muted); }   /* 例の家族で年表を出している間だけ（Q-2201） */
+
 .np-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .np-table th, .np-table td { border: 1px solid var(--border); padding: var(--sp-1); vertical-align: top; line-height: 1.3; font-size: var(--fs-s); }
 .np-table thead th { background: var(--bg-2); white-space: nowrap; }
