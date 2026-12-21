@@ -186,6 +186,9 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 
 /* 上端の固定バー（SCREEN D59: 上端。下端はアンカー広告が使う）。皮の .fixed-bar を上に貼る。screen.js が出し入れする */
 .fixed-bar { position: fixed; top: 0; bottom: auto; left: 0; right: 0; z-index: 50; border-top: 0; border-bottom: 1px solid var(--border); padding: 0; }
+/* 開いた時点で見出しに重ならないよう、見出しの下に場所を取る（screen.js の fixbar-inflow） */
+.fixed-bar.fixbar-inflow { position: sticky; }
+.fixed-bar.fixbar-inflow.is-off { visibility: hidden; }
 .fixed-bar button {
   display: block; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 var(--sp-4); height: var(--tap);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; color: var(--accent);

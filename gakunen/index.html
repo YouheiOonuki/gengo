@@ -48,16 +48,16 @@
 </head>
 <body>
 
-  <!-- 上端の固定バー（SCREEN.md 1.2。印刷物は主なボタンを固定する）。印刷ボタンが画面の外にあるときだけ出す -->
-  <div class="fixed-bar" id="fixbar" role="status" hidden>
-    <button type="button" id="fixbar-print"><span id="fixbar-text"></span></button>
-  </div>
-
   <header class="app-header">
     <h1>何歳は何年生？学年早見表（生年月日・和暦・年齢）</h1>
     <p class="subtitle">年度ごとの学年と生まれの範囲。入力は外部に送信しません。</p>
     <p class="lang-switch"><a href="../en/school-grades/" hreflang="en" lang="en">English</a></p>
   </header>
+
+  <!-- 上端の固定バー（SCREEN.md 1.2。印刷物は主なボタンを固定する）。印刷ボタンが画面の外にあるときだけ出す -->
+  <div class="fixed-bar fixbar-inflow is-off" id="fixbar" role="status">
+    <button type="button" id="fixbar-print"><span id="fixbar-text"></span></button>
+  </div>
 
   <main class="app-main two-col side">
 
