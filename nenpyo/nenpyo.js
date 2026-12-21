@@ -19,6 +19,18 @@
   function load() {
     try { return N.normalize(JSON.parse(localStorage.getItem(KEY) || 'null'), thisYear); } catch (e) { return N.normalize(null, thisYear); }
   }
+  // 開いた時の例（yorozu-plans Q-2201。Q-2185・Q-2193 と同じ形）: 入力も保存も無い間は、例の家族で年表を出す。例は st に入れず、保存しない
+  var EX = N.example(thisYear);
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function hasInput() {
+    return st.people.some(function (p) { return p.name.trim() || p.birth.trim() || p.retire !== ''; }) ||
+      st.events.some(function (e) { return e.year !== '' || e.text.trim(); });
+  }
+  function exampleOn() { return !touched && !hasInput(); }
+  function touch() { touched = true; }
+  document.addEventListener('input', touch, true);
+  document.addEventListener('change', touch, true);
+
   var saveTimer = 0;
   function save() {
     clearTimeout(saveTimer);
@@ -64,6 +76,7 @@
     renderPeople(); render(); save();
   });
   $('add-person').addEventListener('click', function () {
+    touch();
     if (st.people.length >= N.MAX_PEOPLE) return;
     st.people.push({ name: '', birth: '', retire: '' });
     renderPeople(); render(); save();
@@ -95,6 +108,7 @@
     renderEvents(); render(); save();
   });
   $('add-event').addEventListener('click', function () {
+    touch();
     st.events.push({ year: '', text: '' });
     renderEvents(); render(); save();
   });
@@ -123,9 +137,10 @@
   var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print', text: 'fixbar-text', onClick: doPrint });
 
   function render() {
-    var people = st.people.map(function (p, i) {
+    var ex = exampleOn();
+    var people = (ex ? EX : st).people.map(function (p, i) {
       var label = p.name.trim() || (i + 1) + ' 人目';
-      var errEl = $('err-' + i);
+      var errEl = ex ? null : $('err-' + i);
       var birth = null;
       if (p.birth.trim()) {
         var r = C.inputToDate(p.birth);
@@ -152,6 +167,10 @@
         (hasFamily ? '<td' + (r.family.length ? ' class="ev"' : '') + '>' + r.family.map(esc).join('<br>') + '</td>' : '') +
         '</tr>' + (mark ? '' : '');
     }).join('');
+    $('np-example').hidden = !ex;
+    $('np-example').textContent = ex ? '例: ' + people.map(function (p, i) {
+      return p.label + ' ' + (thisYear - p.birth.y) + ' 歳' + (p.retire ? '（定年 ' + p.retire + '）' : '');
+    }).join('・') + 'の場合' : '';
     $('sheet-title').textContent = '家族の年表（' + st.start + '〜' + (st.start + st.span - 1) + '年）';
     $('credit-line').hidden = !$('credit').checked;
 
@@ -165,7 +184,7 @@
       'opt-events': opts.length ? opts.join('・') : 'なし',
       'opt-family': events.length + ' 件'
     });
-    var named = people.filter(function (p) { return p.birth; }).length;
+    var named = ex ? 0 : people.filter(function (p) { return p.birth; }).length;
     bar.set(named ? '印刷する（' + named + ' 人・' + st.span + ' 年分）' : '');
     window.yzUsed?.();
   }

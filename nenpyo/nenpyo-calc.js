@@ -120,8 +120,14 @@
     return s;
   }
 
+  /** 開いた時の例の家族（yorozu-plans Q-2201）。親 2 人（父は定年 65）と子 2 人。年は開いた年から決める（固定の日付にしない） */
+  function example(thisYear) {
+    var p = function (name, age, md, retire) { return { name: name, birth: (thisYear - age) + '-' + md, retire: retire }; };
+    return normalize({ people: [p('父', 41, '06-10', 65), p('母', 39, '11-02', ''), p('長女', 11, '08-20', ''), p('長男', 8, '02-03', '')] }, thisYear);
+  }
+
   var api = { MAX_PEOPLE: MAX_PEOPLE, MAX_EVENTS: MAX_EVENTS, SPANS: SPANS, DEFAULTS: DEFAULTS,
-    reachDate: reachDate, gradeShort: gradeShort, eventsOf: eventsOf, buildRows: buildRows, normalize: normalize };
+    reachDate: reachDate, gradeShort: gradeShort, eventsOf: eventsOf, buildRows: buildRows, normalize: normalize, example: example };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Nenpyo = api;
 })(this);
