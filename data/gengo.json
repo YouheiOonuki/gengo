@@ -8,11 +8,11 @@
   "repository": "https://github.com/YouheiOonuki/gengo",
   "generated_from": "constants.js の ERAS（tools/build-data.mjs で書き出し）",
   "checked": "2026-09-24",
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "source": [
     "https://www.archives.go.jp/ayumi/kobetsu/m01_1868_04.html",
     "https://www.archives.go.jp/ayumi/kobetsu/m45_1912_01.html",
-    "https://www.digital.archives.go.jp/file/2515429.html",
+    "https://www.digital.archives.go.jp/file/2515429",
     "https://laws.e-gov.go.jp/law/364CO0000000001",
     "https://laws.e-gov.go.jp/law/431CO0000000143",
     "https://laws.e-gov.go.jp/law/105DF0000000337",
@@ -61,7 +61,7 @@
       "note": "詔書「大正十五年十二月二十五日以後ヲ改メテ昭和元年ト為ス」",
       "source": {
         "label": "国立公文書館デジタルアーカイブ「大正十五年十二月二十五日以後ヲ改メテ昭和元年ト為ス」（御署名原本・大正十五年・詔書一二月二五日）",
-        "url": "https://www.digital.archives.go.jp/file/2515429.html"
+        "url": "https://www.digital.archives.go.jp/file/2515429"
       },
       "checked": "2026-09-24"
     },
