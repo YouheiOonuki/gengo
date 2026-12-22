@@ -103,6 +103,11 @@ test('和暦の表記', () => {
   assert.equal(C.formatWareki(D('2019-05-01'), 'en'), 'Reiwa 1, May 1');
   assert.equal(C.formatAbbr(D('2026-09-24')), 'R8.9.24');
   assert.equal(C.formatEraYear(C.eraByKey('showa'), 60, 'en'), 'Shōwa 60');
+  // 旧暦の間（1872-12-31 ＝ 明治5年12月2日 まで）は、西暦の月日に元号を付けない
+  assert.deepEqual(['1868-01-25', '1870-06-01', '1872-12-31'].map((s) => C.formatWareki(D(s))), ['明治元年', '明治3年', '明治5年']);
+  assert.equal(C.formatWareki(D('1872-12-31'), 'en'), 'Meiji 5');
+  assert.equal(C.formatAbbr(D('1872-12-31')), 'M5');
+  assert.equal(C.formatWareki(D('1873-01-01')), '明治6年1月1日');
 });
 
 test('満年齢: 誕生日の当日から 1 つ増える', () => {
