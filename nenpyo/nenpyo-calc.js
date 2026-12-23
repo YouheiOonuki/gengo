@@ -126,7 +126,22 @@
     return normalize({ people: [p('父', 41, '06-10', 65), p('母', 39, '11-02', ''), p('長女', 11, '08-20', ''), p('長男', 8, '02-03', '')] }, thisYear);
   }
 
-  var api = { MAX_PEOPLE: MAX_PEOPLE, MAX_EVENTS: MAX_EVENTS, SPANS: SPANS, DEFAULTS: DEFAULTS,
+  /**
+   * 紙の枚数。units は上から順の { top, bottom, head: 次の紙で繰り返す表の頭の高さ }（px）。途中で切らないまとまりごとに、紙の下の端を越えたら次の紙へ送る
+   */
+  var A4_INNER = (297 - 20) * 96 / 25.4;   // A4 縦、余白 10mm
+  function pageCount(units, H) {
+    var n = 1, start = 0;
+    units.forEach(function (u) {
+      if (u.bottom - start > H + 0.5 && u.top > start) { n++; start = u.top - u.head; }
+    });
+    return n;
+  }
+
+  /** 面の 1 行を 2 つに分けた物（間で折れる）。people は生年月日の読めた人の数 */
+  function madeOf(pages, people, span) { return ['A4 ' + pages + '枚。', (people ? people + '人 × ' : '') + span + '年']; }
+
+  var api = { pageCount: pageCount, A4_INNER: A4_INNER, madeOf: madeOf, MAX_PEOPLE: MAX_PEOPLE, MAX_EVENTS: MAX_EVENTS, SPANS: SPANS, DEFAULTS: DEFAULTS,
     reachDate: reachDate, gradeShort: gradeShort, eventsOf: eventsOf, buildRows: buildRows, normalize: normalize, example: example };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Nenpyo = api;
