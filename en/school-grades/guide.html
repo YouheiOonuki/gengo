@@ -73,20 +73,22 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>Japanese school grades: guide and FAQ</h1>
-    <p class="subtitle">The April 2 cutoff, school names and how long each school lasts</p>
-    <p class="lang-switch"><a href="../../gakunen/guide.html" hreflang="ja" lang="ja">日本語</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../../gakunen/guide.html" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
+    <h1>Japanese school grades: guide and FAQ</h1>
     <p class="card">In Japan, children born from 2 April to 1 April of the next year are in the same grade. School is 6 years of elementary school, 3 of junior high and 3 of high school.</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ Open the Japan school grades chart</a></p>
+    <p class="card"><a href="./">Open the Japan school grades chart</a></p>
+    <p class="subtitle"><a href="#cutoff">The April 2 cutoff</a>, <a href="#names">school names</a> and how long each school lasts</p>
 
     <article class="card content" id="howto">
       <h2>How to use the chart</h2>
@@ -110,16 +112,16 @@
       <details>
         <summary>Names and lengths of each school</summary>
         <div class="table-wrap" data-scroll-label="h-names">
-        <table>
+        <table class="stack">
           <thead><tr><th>In Japanese</th><th>In English</th><th>Length</th></tr></thead>
           <tbody>
-            <tr><td><i>yōchien</i></td><td>Kindergarten (optional), from age 3. The three years are commonly called <i>nenshō</i>, <i>nenchū</i> and <i>nenchō</i>.</td><td>Up to 3 years</td></tr>
-            <tr><td><i>shōgakkō</i></td><td>Elementary school</td><td>6 years</td></tr>
-            <tr><td><i>chūgakkō</i></td><td>Junior high school</td><td>3 years</td></tr>
-            <tr><td><i>kōtō gakkō</i> (<i>kōkō</i>)</td><td>High school</td><td>3 years full-time; 3 or more part-time or by correspondence</td></tr>
-            <tr><td><i>kōtō senmon gakkō</i> (<i>kōsen</i>)</td><td>College of technology, entered after junior high</td><td>5 years</td></tr>
-            <tr><td><i>daigaku</i></td><td>University</td><td>4 years; 6 for medicine, dentistry, clinical pharmacy and veterinary studies</td></tr>
-            <tr><td><i>daigakuin</i></td><td>Graduate school (<i>shūshi</i> master's, <i>hakase</i> doctoral)</td><td>Master's 2 years; doctoral 5 years, which may be split 2 + 3</td></tr>
+            <tr><td><i>yōchien</i></td><td data-l="In English">Kindergarten (optional), from age 3. The three years are commonly called <i>nenshō</i>, <i>nenchū</i> and <i>nenchō</i>.</td><td data-l="Length">Up to 3 years</td></tr>
+            <tr><td><i>shōgakkō</i></td><td data-l="In English">Elementary school</td><td data-l="Length">6 years</td></tr>
+            <tr><td><i>chūgakkō</i></td><td data-l="In English">Junior high school</td><td data-l="Length">3 years</td></tr>
+            <tr><td><i>kōtō gakkō</i> (<i>kōkō</i>)</td><td data-l="In English">High school</td><td data-l="Length">3 years full-time; 3 or more part-time or by correspondence</td></tr>
+            <tr><td><i>kōtō senmon gakkō</i> (<i>kōsen</i>)</td><td data-l="In English">College of technology, entered after junior high</td><td data-l="Length">5 years</td></tr>
+            <tr><td><i>daigaku</i></td><td data-l="In English">University</td><td data-l="Length">4 years; 6 for medicine, dentistry, clinical pharmacy and veterinary studies</td></tr>
+            <tr><td><i>daigakuin</i></td><td data-l="In English">Graduate school (<i>shūshi</i> master's, <i>hakase</i> doctoral)</td><td data-l="Length">Master's 2 years; doctoral 5 years, which may be split 2 + 3</td></tr>
           </tbody>
         </table>
         </div>
@@ -175,7 +177,7 @@
     <p class="small translation-note">This is an English translation of the <a href="../../gakunen/guide.html" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="https://yorozu-craft.com/en/">yorozu-craft</a></li>

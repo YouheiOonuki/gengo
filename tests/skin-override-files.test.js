@@ -12,6 +12,8 @@ const V = JSON.parse(fs.readFileSync(path.join(__dirname, 'skin-override.values.
 const SKIP = [
   // 年表の頁だけの css で皮の写しを持たず yorozu-common:end の印が無いので needEnd で落ちる。h1 の大きさ・太さの上書きは無い（12-03 に現物を読んだ）
   'nenpyo/nenpyo.css',
+  // v3 の皮。正本（youheioonuki.github.io の tools/common/v3/skin-v3.css）の写しで、一致は sync-common.mjs --check が見る
+  'skin-v3.css',
 ];
 
 function walk(dir, out = []) {

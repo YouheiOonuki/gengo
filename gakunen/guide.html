@@ -57,18 +57,27 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>学年早見表・履歴書の学歴の使い方</h1>
-    <p class="subtitle">早生まれ・入学卒業年の数え方・学校ごとの年数・よくある質問</p>
-    <p class="lang-switch"><a href="../en/school-grades/guide.html" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/school-grades/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 学年早見表</a></p>
+    <h1>学年早見表・履歴書の学歴の使い方</h1>
+    <p class="card"><a href="./">学年早見表</a></p>
+    <p class="subtitle"><a href="#q-hayaumare">早生まれ</a>・入学卒業年の数え方・<a href="#years">学校ごとの年数</a>・<a href="#faq">よくある質問</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -95,12 +104,12 @@
         <table>
           <thead><tr><th>学校</th><th>年数</th></tr></thead>
           <tbody>
-            <tr><td>小学校・中学校・高等学校</td><td>6 年・3 年・3 年（定時制・通信制の高校は 3 年以上）</td></tr>
-            <tr><td>大学</td><td>4 年。医学・歯学・薬学（臨床）・獣医学は 6 年</td></tr>
-            <tr><td>短期大学</td><td>2 年または 3 年</td></tr>
-            <tr><td>高等専門学校</td><td>5 年（商船に関する学科は 5 年 6 月）</td></tr>
-            <tr><td>専門学校（専修学校）</td><td>1 年以上（学校による）</td></tr>
-            <tr><td>大学院</td><td>修士 2 年、博士 5 年（前期 2 年・後期 3 年）、6 年制の学部の上の博士 4 年</td></tr>
+            <tr><td>小学校・中学校・高等学校</td><td><span class="v3-nb">6 年</span>・<span class="v3-nb">3 年</span>・<span class="v3-nb">3 年</span>（定時制・通信制の高校は <span class="v3-nb">3 年</span>以上）</td></tr>
+            <tr><td>大学</td><td><span class="v3-nb">4 年</span>。医学・歯学・薬学（臨床）・獣医学は <span class="v3-nb">6 年</span></td></tr>
+            <tr><td>短期大学</td><td><span class="v3-nb">2 年</span>または <span class="v3-nb">3 年</span></td></tr>
+            <tr><td>高等専門学校</td><td><span class="v3-nb">5 年</span>（商船に関する学科は <span class="v3-nb">5 年</span> 6 月）</td></tr>
+            <tr><td>専門学校（専修学校）</td><td><span class="v3-nb">1 年</span>以上（学校による）</td></tr>
+            <tr><td>大学院</td><td>修士 <span class="v3-nb">2 年</span>、博士 <span class="v3-nb">5 年</span>（前期 <span class="v3-nb">2 年</span>・後期 <span class="v3-nb">3 年</span>）、<span class="v3-nb">6 年</span>制の学部の上の博士 <span class="v3-nb">4 年</span></td></tr>
           </tbody>
         </table>
         <p>大学の学年の始まりと終わりは学長が決めます（秋入学など）。このツールは 4 月入学・3 月卒業だけを出します。高専から大学への編入、飛び級、商船学科の 9 月卒業は出しません。</p>
@@ -154,7 +163,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -167,6 +176,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
