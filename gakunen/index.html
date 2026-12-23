@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -45,53 +45,69 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
+  <!-- 面の学年と表は script で描くので、描き終わるまで見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>何歳は何年生？学年早見表（生年月日・和暦・年齢）</h1>
-    <p class="subtitle">年度ごとの学年と生まれの範囲。入力は外部に送信しません。</p>
-    <p class="lang-switch"><a href="../en/school-grades/" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/school-grades/" hreflang="en" lang="en">English</a>
   </header>
 
-  <!-- 上端の固定バー（SCREEN.md 1.2。印刷物は主なボタンを固定する）。印刷ボタンが画面の外にあるときだけ出す -->
-  <div class="fixed-bar fixbar-inflow is-off" id="fixbar" role="status">
-    <button type="button" id="fixbar-print"><span id="fixbar-text"></span></button>
+  <!-- 答えの学年が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main two-col side">
+  <main class="gk-main">
+
+    <section class="v3-tool" aria-labelledby="h-tool"><div class="v3-first">
+      <h1 id="h-tool">何歳は何年生？学年早見表（生年月日・和暦・年齢）</h1>
+      <div class="v3-out" id="result-card" tabindex="-1"><div class="v3-stick"><div class="v3-live" aria-live="polite">
+        <p class="v3-lead" id="r-lead"></p>
+        <p class="v3-num" id="result-main"><span id="r-big">—</span><small></small></p>
+        <p class="v3-next" id="r-next"></p>
+      </div></div></div>
+      <fieldset class="v3-in">
+        <legend class="visually-hidden">年度と生年月日</legend>
+        <div class="v3-f">
+          <label for="fy">年度（4 月〜翌年 3 月）</label>
+          <span class="v3-v is-sel"><select id="fy"></select></span>
+        </div>
+        <div class="v3-f">
+          <label for="birth">生年月日（任意）</label>
+          <span class="v3-v is-sel"><input type="text" id="birth" autocomplete="off" placeholder="例：平成31年4月1日／2019-04-01" aria-describedby="birth-err"></span>
+          <p class="field-error" id="birth-err" aria-live="polite" hidden></p>
+        </div>
+      </fieldset>
+    </div></section>
 
     <!-- 何歳は何年生（きょうの年度。gakunen.js が calc.js の gradeByAge で埋める。印刷には入れない） -->
-    <section class="card no-print" id="age-hayami" aria-labelledby="age-hayami-title">
+    <section class="no-print" id="age-hayami" aria-labelledby="age-hayami-title">
       <h2 class="hayami-title" id="age-hayami-title">何歳は何年生</h2>
       <div class="table-wrap">
         <table class="gk-table age-table">
-          <thead><tr><th scope="col">いまの年齢</th><th scope="col">4 月 2 日〜きょうが誕生日の人</th><th scope="col">あした〜4 月 1 日が誕生日の人</th></tr></thead>
+          <thead><tr><th scope="col">いまの年齢</th><th scope="col">4&nbsp;月&nbsp;2&nbsp;日〜きょうが<wbr>誕生日の人</th><th scope="col">あした〜4&nbsp;月&nbsp;1&nbsp;日が<wbr>誕生日の人</th></tr></thead>
           <tbody id="age-body"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 設定 → 出力（SCREEN.md 1.2）。年度と生年月日（任意）→ 印刷ボタン → 表 -->
-    <fieldset class="card gk-controls">
-      <legend class="visually-hidden">年度と生年月日</legend>
-      <div class="field-row">
-        <div class="field">
-          <label for="fy">年度（4 月〜翌年 3 月）</label>
-          <select id="fy"></select>
-        </div>
-        <div class="field">
-          <label for="birth">生年月日（任意）</label>
-          <input type="text" id="birth" autocomplete="off" placeholder="例：平成31年4月1日／2019-04-01">
-        </div>
-      </div>
-      <div id="birth-result" class="result" aria-live="polite"></div>
-      <p class="field"><label class="inline"><input type="checkbox" id="credit" checked> 下に「yorozu-craft.com/gengo/print/ で作成」と小さく入れる</label></p>
-      <p><button type="button" class="btn-primary" id="print">印刷する（A4 縦 1 枚）</button></p>
-    </fieldset>
-
-    <section class="card print-area col-out" id="sheet" aria-label="学年早見表">
+    <section class="print-area" id="sheet" aria-label="学年早見表">
       <h2 class="hayami-title" id="sheet-title">学年早見表</h2>
+      <div class="gk-print no-print">
+        <button type="button" class="btn" id="print">印刷する（A4 縦 1 枚）</button>
+        <label class="inline"><input type="checkbox" id="credit" checked> 下に「yorozu-craft.com/gengo/print/ で作成」と小さく入れる</label>
+      </div>
       <div class="table-wrap" data-scroll-label="sheet-title">
         <table class="gk-table">
           <thead><tr><th scope="col">学年</th><th scope="col">生年月日<span class="gk-short">（西暦・和暦）</span><span class="gk-long">（西暦）</span></th><th scope="col" class="gk-wa">和暦</th><th scope="col">年齢</th></tr></thead>
@@ -103,7 +119,7 @@
     </section>
 
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
+    <details class="about-tool v3-opt no-print" id="about-tool">
       <summary>使い方・計算のしくみ・注意</summary>
       <h3>学年早見表でわかること</h3>
       <p>年度を選ぶと、年少（3歳児）から大学院の博士3年までの学年ごとに、いつからいつまでに生まれた人が入るかを西暦と和暦で一覧にします。子どもや自分が何年生か、同級生の生まれ年はいつかを確かめるときや、表を印刷して手元に置きたいときに使います。</p>
@@ -120,11 +136,11 @@
       <p>高専・短大・大学院の年数は<a href="./guide.html">学年早見表の使い方</a>にに。</p>
     </details>
     <!-- /about-tool -->
-    <p class="small"><a href="./guide.html">使い方・根拠・よくある質問</a>・<a href="../../print-help.html">スマホで印刷するには</a></p>
+    <p class="small gk-links no-print"><a href="./guide.html">使い方・根拠・よくある質問</a>・<a href="../../print-help.html">スマホで印刷するには</a></p>
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -143,6 +159,7 @@
   <script src="../constants.js"></script>
   <script src="../calc.js"></script>
   <script src="../screen.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../scroll-box.js"></script>
   <script src="./gakunen.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
