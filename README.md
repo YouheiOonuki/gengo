@@ -46,7 +46,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `gakunen/index.html` / `gakunen/guide.html` | 学年早見表 / その使い方・根拠 |
 | `en/school-grades/index.html` / `en/school-grades/guide.html` / `en/school-grades/school-grades.js` | 学年早見表の英語版「Japan school grades by age」/ その使い方・出典（4 月 2 日の区切り・学校の名前）/ 画面と英語の表示（計算は `calc.js` の `gradeTable`・`gradeNumber`・`schoolEntryYear`。値を持たない）。hreflang で `gakunen/`・`gakunen/guide.html` と対。印刷は A4・Letter のどちらでも 1 枚（`@page { size: auto }`） |
 | `nenpyo/index.html` / `nenpyo/guide.html` / `nenpyo/nenpyo-calc.js` / `nenpyo/nenpyo.js` / `nenpyo/nenpyo.css` | 家族の年表 / その使い方・条文 / 計算（純粋関数）/ 画面・保存 / 見た目と印刷 |
-| `reset-storage.js` | 「保存した内容をすべて消す」ボタン（サイト共通の部品の写し。家族の年表だけが使う） |
+| `reset-storage.js` | 「保存したデータをすべて削除」ボタン（サイト共通の部品の写し。家族の年表だけが使う） |
 | `gakunen/gakunen.js` | 学年早見表の画面の制御（計算は `calc.js` の `gradeTable`・`gradeNumber`・`gradeByAge`） |
 | `calc.js` | 和暦・年齢（純粋関数。日英共通。yorozu-api が写しを持つ）。学年と厄年・年祝いの関数は下の 2 つから受けて同じ名前で出す |
 | `gakunen-calc.js` / `yakudoshi-calc.js` | 学年（4 月 2 日の区切り・学年早見表・履歴書の学歴）と厄年・年祝いの計算と値（値・出典・確認日）。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/gakunen.js`・`yakudoshi.js`（yorozu-plans D484。seido-keisan と共通）。直すときは正本を直して `node tools/sync-common.mjs --calc <このリポジトリ>`。画面は `constants.js` の前に読む |
