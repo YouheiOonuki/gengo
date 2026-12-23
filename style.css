@@ -85,26 +85,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 .app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
-.lang-switch { font-size: var(--fs-s); }
-.lang-switch a { display: inline-flex; align-items: center; min-height: var(--tap); }   /* 「日本語」も幅 44px に（Q-484） */
 
-/* レイアウト。PC（960px 以上）の .two-col は入力を左・結果を右の 2 列（D371）。
-   .col-in は左、.col-out は右。.side は右の列が縦に長く流れ、左に入力と折りたたみを積む形 */
+/* レイアウト */
 .app-main { max-width: 680px; margin: 0 auto; padding: var(--sp-4); }
 .card { margin-bottom: var(--sp-4); }
 .card h2 { margin-bottom: var(--sp-3); }
 .card h3 { margin: var(--sp-4) 0 var(--sp-1); }
-@media (min-width: 960px) {
-  .app-main.two-col {
-    max-width: 1120px; display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    column-gap: var(--sp-4); grid-template-rows: repeat(7, auto) 1fr; align-items: start;
-  }
-  .two-col > * { grid-column: 1 / -1; }
-  .two-col > .col-in { grid-column: 1; }
-  .two-col > .col-out { grid-column: 2; grid-row: 1; }
-  .two-col.side > * { grid-column: 1; }
-  .two-col.side > .col-out { grid-column: 2; grid-row: 1 / -1; }
-}
 
 /* 入力 */
 .field { margin-bottom: var(--sp-4); }
@@ -156,8 +142,6 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; f
 
 /* ===== 和暦変換の部品 ===== */
 .result .empty { color: var(--muted); margin: 0; }
-.big { font-size: var(--fs-l); line-height: 1.5; margin-bottom: var(--sp-2); }
-.big strong { font-size: var(--fs-xl); font-weight: 800; }
 .notice { font-size: var(--fs-m); margin: var(--sp-1) 0 var(--sp-2); }
 ul.notice { padding-left: 1.6rem; }
 .result-table { width: 100%; border-collapse: collapse; }
@@ -186,9 +170,6 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 
 /* 上端の固定バー（SCREEN D59: 上端。下端はアンカー広告が使う）。皮の .fixed-bar を上に貼る。screen.js が出し入れする */
 .fixed-bar { position: fixed; top: 0; bottom: auto; left: 0; right: 0; z-index: 50; border-top: 0; border-bottom: 1px solid var(--border); padding: 0; }
-/* 開いた時点で見出しに重ならないよう、見出しの下に場所を取る（screen.js の fixbar-inflow） */
-.fixed-bar.fixbar-inflow { position: sticky; }
-.fixed-bar.fixbar-inflow.is-off { visibility: hidden; }
 .fixed-bar button {
   display: block; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 var(--sp-4); height: var(--tap);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; color: var(--accent);
@@ -214,11 +195,7 @@ fieldset.card { min-width: 0; }
 @media screen and (max-width: 600px) {
   .gk-table .gk-long, .gk-table .gk-wa { display: none; }
   .gk-table .gk-short { display: inline; }
-  .gk-table { font-size: 0.8rem; }   /* 狭い画面は表を 3 行に折らない（3 画面以内: SCREEN 2 章） */
-  .gk-table th, .gk-table td { padding: var(--sp-1); }
-  .gk-table td { white-space: nowrap; }
 }
-@media screen and (min-width: 960px) { .gk-table td { white-space: nowrap; } }   /* 右の列は日付を折らない */
 .gk-foot { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 /* 英語版（en/school-grades/）: 日本語の呼び方（ローマ字）の列。狭い画面では学年の下に小さく出す */
 .gk-en .gk-ja i, .gk-en .gk-ja-in i { font-style: italic; font-weight: 400; }
@@ -229,6 +206,58 @@ fieldset.card { min-width: 0; }
   .gk-en td { white-space: normal; }
   .gk-en td:last-child { white-space: nowrap; }
 }
+
+/* 学年早見表の 2 ページ（main.gk-main。v3 の皮）: 面と入力（.v3-tool）→ 表。表は幅いっぱいに 2 列（左に何歳は何年生、右に学年早見表） */
+@media screen {
+  .gk-main .v3-stick { position: static; min-height: 0; }   /* 面は画面の高さまで伸ばさない（下の表が 1 画面目から見える） */
+  .gk-main .v3-num { min-height: 1.2em; }
+  .gk-main .v3-f > .field-error { grid-column: 1 / -1; }
+  .gk-main .v3-v.is-sel input::placeholder { font-size: 1rem; font-weight: 400; }
+  .gk-main .v3-in { padding-bottom: var(--sp-6); }
+  .gk-print { margin: var(--sp-2) 0; }
+  .gk-main > :not(.v3-tool) { margin: 0 var(--gut); min-width: 0; }
+  .gk-main > :is(#age-hayami, #sheet) { padding: var(--sp-8) 0 var(--sp-4); }
+  .gk-main .hayami-title { text-align: left; margin: 0 0 var(--sp-3); }
+  .gk-main .gk-links { padding: var(--sp-4) 0 var(--sp-6); }
+  .gk-main .gk-links a { display: inline-block; padding: 10px 0; }
+  .gk-main .translation-note { padding-bottom: var(--sp-8); }
+  .gk-main > .about-tool { border-bottom: 1px solid var(--border); }
+  /* 表: 横の線だけ。字は 15px より小さくしない。日付は「〜」の後でだけ折る */
+  .gk-main .gk-table { font-size: 15px; overflow-wrap: break-word; word-break: keep-all; }
+  .gk-main .gk-table :is(th, td) { border: 0; border-bottom: 1px solid var(--border); padding: 6px 12px 6px 0; vertical-align: top; }
+  .gk-main .gk-table thead th { background: none; border-bottom-color: var(--text); font-weight: 700; }
+  .gk-main .gk-table :is(th, td):last-child { padding-right: 0; }
+  .gk-main .gk-table tbody th { font-weight: 700; }
+  .gk-main .gk-table tr.stage-start > * { border-top: 1px solid var(--text); }
+}
+@media screen and (max-width: 960px) {
+  .gk-main .v3-lead { padding-top: var(--sp-2); }
+  .gk-main .v3-num { min-height: 77px; }   /* 語の長さで面の高さが替わらない（打つ間に欄が動かない） */
+  .gk-main .v3-second { min-height: 1.5em; }
+  .gk-main .hayami-title { font-size: 22px; }
+  .gk-main .v3-next { min-height: calc(4.5em + var(--sp-2)); padding-bottom: var(--sp-2); }
+  :lang(en) .gk-main .v3-next { min-height: 6em; }
+}
+@media screen and (max-width: 600px) {
+  .gk-main .gk-table :is(th, td) { padding-right: 5px; }
+  .gk-main .gk-short { letter-spacing: -0.02em; }   /* 幅 390 で、西暦と和暦が 1 行ずつに収まる */
+  .gk-main .gk-table tbody :is(th, td) { white-space: normal; }
+  .gk-main .gk-table td:last-child { white-space: nowrap; }
+  .gk-main .age-table td:last-child { white-space: normal; }
+}
+@media screen and (max-width: 374px) { html body:has(.gk-main) .fixed-bar.v3-pin a { font-size: 20px; } }
+@media screen and (min-width: 375px) { .gk-main .gk-short { white-space: nowrap; } }
+@media screen and (min-width: 961px) {
+  .gk-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .gk-main > .v3-tool { grid-column: 1 / -1; }
+  .gk-main > :not(.v3-tool) { grid-column: 1; margin-right: clamp(20px, 4vw, 64px); }
+  .gk-main > #sheet { grid-column: 2; grid-row: 2 / span 3; margin: 0 var(--gut) 0 clamp(20px, 4vw, 64px); }
+  :lang(en) .gk-main > #sheet { grid-column: 1 / -1; grid-row: auto; margin-left: var(--gut); }   /* 英語は表が 1 つだけ */
+}
+/* 語が長い英語の学年は折ってよい */
+:lang(en) .gk-main .v3-num { white-space: normal; }
+/* 墨の面が、暗い表示の地に溶けない色 */
+@media screen and (prefers-color-scheme: dark) { html:has(.gk-main) { --field: #323d45; } }
 
 /* ===========================
    印刷: 早見表・年表だけを A4 縦 1 枚に（広告・ほかの部分は出さない）。紙面は載せ替え前と同じ
@@ -241,14 +270,23 @@ fieldset.card { min-width: 0; }
   :where(body:has(main > .print-area:not([hidden]))) .app-header,
   :where(body:has(main > .print-area:not([hidden]))) .app-footer,
   :where(body:has(main > .print-area:not([hidden]))) main > :not(.print-area),
+  :where(body:has(main > .print-area:not([hidden]))) .v3-head,
   .fixed-bar,
   ins.adsbygoogle, iframe, .google-auto-placed { display: none !important; }
-  .app-main, .app-main.two-col { display: block; max-width: none; padding: 0; }
+  .app-main { display: block; max-width: none; padding: 0; }
   .credit { font-size: 7.5pt; color: #333; margin-top: 0.3rem; }
   .print-area { border: none; padding: 0; margin: 0; }
   .print-area .table-wrap { overflow: visible; }
   .print-area .hayami-title { font-size: 14pt; margin: 0 0 3mm; }
   h2.hayami-title { padding-bottom: 0.4rem; }
+  /* 紙の字と色は、画面の皮（v3）に替えても同じ */
+  .gk-main .print-area {
+    --text: #000; --muted: #333; --accent: #000; --accent-soft: #f2f2f2; --border: #888; --bg-2: #eee;
+    font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; font-size: 16px; line-height: 1.7;
+    color: #000; word-break: normal; overflow-wrap: normal;
+  }
+  .gk-main .print-area h2 { font-weight: 800; line-height: 1.4; }
+  .gk-main .print-area .gk-table tbody th { font-weight: 600; }
   .gk-table { font-size: 9.5pt; }
   .gk-table th, .gk-table td { padding: 1mm 1.6mm; }
   .gk-table thead th { font-size: 8.5pt; }
