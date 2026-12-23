@@ -62,7 +62,7 @@
     <fieldset class="card np-controls">
       <legend class="visually-hidden">家族の名前と生年月日</legend>
       <div id="people"></div>
-      <p class="np-row-btns"><button type="button" class="btn" id="add-person">＋ 家族を足す</button></p>
+      <p class="np-row-btns"><button type="button" class="btn" id="add-person">＋ 家族を追加</button></p>
       <p><button type="button" class="btn-primary" id="print">印刷する（A4 縦）</button></p>
     </fieldset>
 
@@ -113,7 +113,7 @@
     <details class="card opt" id="opt-family">
       <summary>家の予定（ローン完済など）: <span class="opt-state">0 件</span></summary>
       <div id="family-events"></div>
-      <p><button type="button" class="btn" id="add-event">＋ 予定を足す</button></p>
+      <p><button type="button" class="btn" id="add-event">＋ 予定を追加</button></p>
     </details>
 
     <details class="card opt" id="opt-save">
@@ -123,20 +123,20 @@
         <button type="button" class="btn" id="export">ファイルに書き出す</button>
         <button type="button" class="btn" id="import">ファイルから読み込む</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
-        <button type="button" class="btn" data-reset-storage="gengo_nenpyo">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="gengo_nenpyo">保存したデータをすべて削除（初期状態に戻す）</button>
       </p>
       <p class="small" id="save-msg" aria-live="polite"></p>
     </details>
 
     <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-001） -->
     <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・しくみ・注意）</summary>
+      <summary>使い方・しくみ・注意</summary>
       <h3>家族の年表でわかること</h3>
       <p>生年月日を入れるだけで、毎年の年齢・学年と、入学・成人・年祝いなどの年が並ぶ年表を作ります。祖父母も含めて 8 人まで並べられます。</p>
       <h3>使い方の要点</h3>
       <ul>
       <li>呼び名と生年月日を入れます（和暦でも西暦でも）。</li>
-      <li>「＋ 家族を足す」で 8 人まで足します。定年やローン完済など、決まっている予定も足せます。</li>
+      <li>「＋ 家族を追加」で 8 人まで追加します。定年やローン完済など、決まっている予定も追加できます。</li>
       <li>表の年と入れる節目は「表の年」「入れる節目」で変えます。「印刷する」で A4 縦に印刷します。</li>
       </ul>
       <h3>しくみ</h3>
