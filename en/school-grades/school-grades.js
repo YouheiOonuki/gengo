@@ -71,7 +71,7 @@
   var esc = C.esc;
   var body = $('gk-body');
   if (!body) return;
-  var fySel = $('fy'), birthIn = $('birth'), out = $('birth-result'), creditChk = $('credit');
+  var fySel = $('fy'), birthIn = $('birth'), err = $('birth-err'), creditChk = $('credit');
   var now = new Date();
   var fy0 = C.fiscalYearOf({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() });
   var opts = [];
@@ -79,11 +79,13 @@
   fySel.innerHTML = opts.join('');
   fySel.value = String(fy0);
 
-  var bar = root.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print', text: 'fixbar-text', onClick: doPrint });
+  var bar = root.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'result-main', jump: 'result-card', text: 'fixbar-text' });
+
+  var SAMPLE = { y: 2016, m: 10, d: 1 };   // 生年月日が空のときに面へ出す例。学年はその年度で計算する
 
   function readBirth() {
     var v = birthIn.value;   // <input type="date"> は YYYY-MM-DD か空
-    if (!v) return null;
+    if (!v) return birthIn.validity.badInput ? {} : null;   // 打ちかけ（月だけ等）は空と分ける
     var d = C.parseYmd(v);
     if (!d || d.y < 1900 || d.y > fy0 + 20) return { error: 'Enter a date between 1900 and ' + (fy0 + 20) + '.' };
     return { date: d };
@@ -101,28 +103,35 @@
         '<th scope="row">' + esc(r.name) + (me ? ' <span class="me-mark">◀</span>' : '') + '<span class="gk-ja-in"><i>' + esc(r.ja) + '</i></span></th>' +
         '<td class="gk-ja"><i>' + esc(r.ja) + '</i></td>' +
         // 日付の途中では折り返さない（狭い画面は「–」の後だけで折り返す）
-        '<td>' + nb(r.from) + ' –<wbr> ' + nb(r.to) + '</td>' +
+        '<td>' + nb(r.from) + '&nbsp;–<wbr> ' + nb(r.to) + '</td>' +
         '<td>' + esc(r.ages) + '</td></tr>';
     }).join('');
     $('credit-line').hidden = !creditChk.checked;
 
-    if (!b) out.innerHTML = '';
-    else if (b.error) out.innerHTML = '<p class="field-error">' + esc(b.error) + '</p>';
-    else {
-      var L = lookup(b.date, fy);
-      var what = L.grade ? L.grade + ' (' + L.ja + ')' : (L.before ? 'Not yet in kindergarten' : 'Past doctoral year 3');
-      out.innerHTML = '<p class="big">In ' + esc(fy + '–' + String(fy + 1).slice(2)) + ': <strong>' + esc(what) + '</strong></p>' +
-        '<p class="small">Starts elementary school in April ' + L.entryYear + '. Same grade: born ' + esc(L.same.from) + ' – ' + esc(L.same.to) + '.' +
-        (L.early ? ' Born 1 January – 1 April, so among the youngest in the grade.' : '') + '</p>';
-    }
-    bar.set('Print the ' + fy + '–' + String(fy + 1).slice(2) + ' chart');
+    // 面: 入れた生年月日の学年。空のときは例（表の印と上端の 1 行には出さない）
+    var who = b ? b.date : SAMPLE;
+    var L = who ? lookup(who, fy) : null;
+    var what = !L ? '' : L.grade || (L.before ? 'Not yet in kindergarten' : 'Past doctoral year 3');
+    var lead = 'In ' + fy + '–' + String(fy + 1).slice(2) + ':';
+    $('r-lead').textContent = b ? lead : 'Example: born ' + fmt(SAMPLE);
+    root.ScreenV3.word('r-big', what || '—');
+    $('r-ja').textContent = L && L.ja ? '(' + L.ja + ')' : '';
+    $('r-next').textContent = !L ? 'Enter a date of birth to see the grade.' :
+      (b ? '' : fy + '–' + String(fy + 1).slice(2) + ' school year. ') + 'Starts elementary school in April ' + L.entryYear + '. Same grade: born ' + L.same.from + ' – ' + L.same.to + '.' +
+      (L.early ? ' Born 1 January – 1 April, so among the youngest in the grade.' : '');
+    err.textContent = b && b.error ? b.error : '';
+    err.hidden = !err.textContent;
+    birthIn.setAttribute('aria-invalid', String(!err.hidden));
+    bar.set(b ? what : '');
     window.yzUsed?.();
   }
   function doPrint() { root.print(); }
   fySel.addEventListener('change', render);
   birthIn.addEventListener('input', render);
   birthIn.addEventListener('change', render);
+  birthIn.addEventListener('keyup', render);   // 打ちかけの日付は input が起きない
   creditChk.addEventListener('change', render);
   $('print').addEventListener('click', doPrint);
   render();
+  document.documentElement.classList.remove('js-loading');
 })(this);
