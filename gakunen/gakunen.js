@@ -32,8 +32,10 @@
     return { error: msg };
   }
   function hayaText(b) {
-    return C.isHayaumare(b) ? '早生まれ（1 月 1 日〜4 月 1 日生まれ）' : '4 月 2 日〜12 月 31 日生まれ';
+    return C.isHayaumare(b) ? '早生まれ（1月1日〜4月1日生まれ）' : '4月2日〜12月31日生まれ';
   }
+
+  var SAMPLE = { y: 2016, m: 10, d: 1 };   // 生年月日が空のときに面へ出す例。学年はその年度で計算する
 
   // 学年の名前（calc.js の gradeTable のキー）
   var GRADE_NAME = {
@@ -94,21 +96,22 @@
       }).join('');
       $('credit-line').hidden = !creditChk.checked;
 
-      // 面: 生年月日を入れた時だけ学年を出す。面の語は 1 行に収めるので、字の間を空けない（小学4年生）
-      var row = rows.filter(function (r) { return r.n === mine; })[0];
+      // 面: 入れた生年月日の学年。空のときは例（表の印と上端の 1 行には出さない）。語は 1 行に収めるので、字の間を空けない（小学4年生）
+      var who = b ? b.date : SAMPLE, no = b ? mine : C.gradeNumber(SAMPLE, fy);
+      var row = rows.filter(function (r) { return r.n === no; })[0];
       var what = '';
       if (row) what = GRADE_NAME[row.key].replace(/ /g, '') + (row.n >= 1 && row.n <= 16 ? '生' : '');
-      else if (mine !== null) what = mine < -2 ? '年少より前' : '博士3年より上';
-      $('r-lead').textContent = fy + '年度は';
+      else if (no !== null) what = no < -2 ? '年少より前' : '博士3年より上';
+      $('r-lead').textContent = b ? fy + '年度は' : '例: ' + ymd(SAMPLE) + '生まれなら';
       window.ScreenV3.word('r-big', what || '—');
       if (what) {
-        var entry = C.schoolEntryYear(b.date);
-        $('r-next').innerHTML = esc(hayaText(b.date)) + '。同じ学年は ' + nb(ymd({ y: entry - 7, m: 4, d: 2 }) + '〜') + nb(ymd({ y: entry - 6, m: 4, d: 1 })) + ' 生まれ';
+        var entry = C.schoolEntryYear(who);
+        $('r-next').innerHTML = (b ? esc(hayaText(who)) + '。' : fy + '年度。') + '同じ学年は' + nb(ymd({ y: entry - 7, m: 4, d: 2 }) + '〜') + nb(ymd({ y: entry - 6, m: 4, d: 1 })) + '生まれ';
       } else $('r-next').textContent = '生年月日を入れると、学年が出ます。';
       err.textContent = b && b.error ? b.error : '';
       err.hidden = !err.textContent;
       birthIn.setAttribute('aria-invalid', String(!err.hidden));
-      bar.set(what ? fy + '年度は ' + what : '');
+      bar.set(b && what ? fy + '年度は ' + what : '');
       window.yzUsed?.();
     };
     fySel.addEventListener('change', render);

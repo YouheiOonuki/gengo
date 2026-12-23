@@ -214,7 +214,7 @@ fieldset.card { min-width: 0; }
   .gk-main .v3-f > .field-error { grid-column: 1 / -1; }
   .gk-main .v3-v.is-sel input::placeholder { font-size: 1rem; font-weight: 400; }
   .gk-main .v3-in { padding-bottom: var(--sp-6); }
-  .gk-print { margin: var(--sp-2) 0; }
+  .gk-print { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-4); margin: 0 0 var(--sp-3); }
   .gk-main > :not(.v3-tool) { margin: 0 var(--gut); min-width: 0; }
   .gk-main > :is(#age-hayami, #sheet) { padding: var(--sp-8) 0 var(--sp-4); }
   .gk-main .hayami-title { text-align: left; margin: 0 0 var(--sp-3); }
@@ -236,17 +236,25 @@ fieldset.card { min-width: 0; }
   .gk-main .v3-second { min-height: 1.5em; }
   .gk-main .hayami-title { font-size: 22px; }
   .gk-main .v3-next { min-height: calc(4.5em + var(--sp-2)); padding-bottom: var(--sp-2); }
-  :lang(en) .gk-main .v3-next { min-height: 6em; }
+  /* 英語は学年の名前が 1 行か 2 行か替わるので、面の全体で 2 行分を取る */
+  :lang(en) .gk-main :is(.v3-num, .v3-next) { min-height: 0; }
+  :lang(en) .gk-main .v3-live { min-height: 272px; }
+  .gk-main > :is(#age-hayami, #sheet) { padding-top: var(--sp-4); }
 }
 @media screen and (max-width: 600px) {
   .gk-main .gk-table :is(th, td) { padding-right: 5px; }
+  :lang(en) .gk-main .v3-live { min-height: 344px; }
   .gk-main .gk-short { letter-spacing: -0.02em; }   /* 幅 390 で、西暦と和暦が 1 行ずつに収まる */
   .gk-main .gk-table tbody :is(th, td) { white-space: normal; }
   .gk-main .gk-table td:last-child { white-space: nowrap; }
   .gk-main .age-table td:last-child { white-space: normal; }
 }
-@media screen and (max-width: 374px) { html body:has(.gk-main) .fixed-bar.v3-pin a { font-size: 20px; } }
-@media screen and (min-width: 375px) { .gk-main .gk-short { white-space: nowrap; } }
+@media screen and (max-width: 374px) {
+  html body:has(.gk-main) .fixed-bar.v3-pin a { font-size: 20px; }
+  .gk-main .v3-next { min-height: calc(6em + var(--sp-2)); }
+  :lang(en) .gk-main .v3-live { min-height: 354px; }
+}
+@media screen and (min-width: 375px) { .gk-main .gk-short { white-space: nowrap; } .gk-main .gk-short wbr { display: none; } }   /* wbr は nowrap の中でも折れる */
 @media screen and (min-width: 961px) {
   .gk-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr; align-items: start; }
   .gk-main > .v3-tool { grid-column: 1 / -1; }
@@ -277,6 +285,7 @@ fieldset.card { min-width: 0; }
   .credit { font-size: 7.5pt; color: #333; margin-top: 0.3rem; }
   .print-area { border: none; padding: 0; margin: 0; }
   .print-area .table-wrap { overflow: visible; }
+  .print-area .no-print { display: none; }
   .print-area .hayami-title { font-size: 14pt; margin: 0 0 3mm; }
   h2.hayami-title { padding-bottom: 0.4rem; }
   /* 紙の字と色は、画面の皮（v3）に替えても同じ */

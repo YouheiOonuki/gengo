@@ -88,8 +88,6 @@
           <span class="v3-v is-sel"><input type="text" id="birth" autocomplete="off" placeholder="例：平成31年4月1日／2019-04-01" aria-describedby="birth-err"></span>
           <p class="field-error" id="birth-err" aria-live="polite" hidden></p>
         </div>
-        <p class="gk-print"><button type="button" class="btn" id="print">印刷する（A4 縦 1 枚）</button></p>
-        <label class="inline"><input type="checkbox" id="credit" checked> 下に「yorozu-craft.com/gengo/print/ で作成」と小さく入れる</label>
       </fieldset>
     </div></section>
 
@@ -106,6 +104,10 @@
 
     <section class="print-area" id="sheet" aria-label="学年早見表">
       <h2 class="hayami-title" id="sheet-title">学年早見表</h2>
+      <div class="gk-print no-print">
+        <button type="button" class="btn" id="print">印刷する（A4 縦 1 枚）</button>
+        <label class="inline"><input type="checkbox" id="credit" checked> 下に「yorozu-craft.com/gengo/print/ で作成」と小さく入れる</label>
+      </div>
       <div class="table-wrap" data-scroll-label="sheet-title">
         <table class="gk-table">
           <thead><tr><th scope="col">学年</th><th scope="col">生年月日<span class="gk-short">（西暦・和暦）</span><span class="gk-long">（西暦）</span></th><th scope="col" class="gk-wa">和暦</th><th scope="col">年齢</th></tr></thead>

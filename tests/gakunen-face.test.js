@@ -8,7 +8,7 @@ for (const [f, rel] of Object.entries(PAGES)) {
   test(`面が先、入力、表の順。主のボタンは無い: ${f}`, () => {
     const h = read(f), at = (s) => { const i = h.indexOf(s); assert.ok(i > 0, s); return i; };
     assert.ok(at(`href="${rel}style.css"`) < at(`href="${rel}skin-v3.css"`), '皮は style.css の後');
-    const order = ['<h1', 'id="result-main"', 'id="fy"', 'id="birth"', 'id="print"', 'id="gk-body"'].map(at);
+    const order = ['<h1', 'id="result-main"', 'id="fy"', 'id="birth"', 'id="sheet-title"', 'id="print"', 'id="credit"', 'id="gk-body"'].map(at);
     assert.deepEqual(order, [...order].sort((a, b) => a - b));
     assert.match(h, /<button type="button" class="btn" id="print">/);
     assert.doesNotMatch(h, /btn-primary|app-header|app-main|app-footer|data-field/);
@@ -30,4 +30,18 @@ test('面の語: 日本語の学年は全角 8 字まで（1 行に収まる）'
   assert.equal(names.length, 24);
   const w = (t) => t.replace(/\D/g, '').length * 0.6 + t.replace(/\d/g, '').length;
   for (const n of [...names, '年少より前', '博士3年より上']) assert.ok(w(n) <= 8, n);
+});
+
+test('開いた時点の面は例。学年は決め打ちせず、その年度で計算する。例は表の印と上端の 1 行に出さない', () => {
+  for (const f of ['gakunen/gakunen.js', 'en/school-grades/school-grades.js']) {
+    const js = read(f);
+    assert.match(js, /var SAMPLE = \{ y: 2016, m: 10, d: 1 \};/);
+    assert.match(js, /bar\.set\(b (&&|\?) what/);
+    assert.match(js, /mine = b && b\.date \? C\.gradeNumber\(b\.date, fy\) : null/);
+  }
+  assert.match(read('gakunen/gakunen.js'), /C\.gradeNumber\(SAMPLE, fy\)/);
+  assert.match(read('en/school-grades/school-grades.js'), /who = b \? b\.date : SAMPLE/);
+  const C = require('../calc.js');
+  assert.equal(C.gradeNumber({ y: 2016, m: 10, d: 1 }, 2026), 4);
+  assert.equal(C.gradeNumber({ y: 2016, m: 10, d: 1 }, 2027), 5);
 });

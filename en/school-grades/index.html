@@ -85,13 +85,15 @@
           <span class="v3-v is-date"><input type="date" id="birth" min="1900-01-01" aria-describedby="birth-err"></span>
           <p class="field-error" id="birth-err" aria-live="polite" hidden></p>
         </div>
-        <p class="gk-print"><button type="button" class="btn" id="print">Print (one page, A4 or Letter)</button></p>
-        <label class="inline"><input type="checkbox" id="credit" checked> Add a small "Made at yorozu-craft.com" line</label>
       </fieldset>
     </div></section>
 
     <section class="print-area" id="sheet" aria-label="Chart">
       <h2 class="hayami-title" id="sheet-title">Japan school grades by age</h2>
+      <div class="gk-print no-print">
+        <button type="button" class="btn" id="print">Print (one page, A4 or Letter)</button>
+        <label class="inline"><input type="checkbox" id="credit" checked> Add a small "Made at yorozu-craft.com" line</label>
+      </div>
       <div class="table-wrap" data-scroll-label="sheet-title">
         <table class="gk-table gk-en">
           <thead><tr><th scope="col">Grade</th><th scope="col" class="gk-ja">In Japanese</th><th scope="col">Born</th><th scope="col">Age</th></tr></thead>
