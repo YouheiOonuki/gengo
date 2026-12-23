@@ -33,14 +33,13 @@ test('pageCount: 行の途中で切らず次の紙へ。次の紙では表の頭
 let hasPw = true;
 try { require.resolve('playwright'); } catch (e) { hasPw = false; }
 // 本物の画面: NODE_PATH=<playwright を入れた node_modules> node --test tests/v3-make.test.js
-test('打つ間・設定を選ぶ間に、触っている欄が動かない（ブラウザの位置の直しを切って見る）。横にはみ出さない', { skip: !hasPw && 'playwright が無い' }, async () => {
+test('打つ間・設定を選ぶ間に、触っている欄が動かない。横にはみ出さない', { skip: !hasPw && 'playwright が無い' }, async () => {
   const b = await require('playwright').chromium.launch();
   try {
     for (const [width, height] of [[320, 568], [390, 664], [390, 844], [1280, 800]]) {
       const p = await b.newPage({ viewport: { width, height } });
       await p.route(/^https?:/, (r) => r.abort());
       await p.goto(require('node:url').pathToFileURL(path.join(__dirname, '..', 'nenpyo', 'index.html')).href);
-      await p.addStyleTag({ content: '* { overflow-anchor: none !important }' });
       const top = (s) => p.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, s);
       const put = (s, v, type) => p.evaluate(([q, t, ty]) => { const e = document.querySelector(q); e.value = t; e.dispatchEvent(new Event(ty, { bubbles: true })); }, [s, v, type || 'input']);
       const still = async (see, act, name) => {

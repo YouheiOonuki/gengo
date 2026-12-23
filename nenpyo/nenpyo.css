@@ -15,7 +15,7 @@
 .np-event .field:first-child { flex: 0 1 7.5rem; }
 .fixed-bar.v3-pin > button { max-width: none; }
 #opt-events label.inline { display: flex; }
-html:has(.v3-make) { overflow-anchor: none; }   /* 触っている欄の位置は nenpyo.js の render が保つ */
+body:has(> .v3-make) { overflow-anchor: none; }   /* 触っている欄の位置は nenpyo.js の render が保つ */
 
 /* 年表。紙（.np-paper）と画面の見本（.np-sample）で同じ中身を使う */
 .np-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
