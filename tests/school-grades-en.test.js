@@ -129,7 +129,7 @@ test('使い方の年数の表が constants.js の修業年限と同じ', () => 
 // Q-532: Tab で止まるのはあふれた時だけ。3 つの属性は HTML に書かず、scroll-box.js が付け外しする
 test('幅の広い表は、送れる箱に包まれ、名前の先（data-scroll-label）が在り、属性は HTML に直に書かない', () => {
   const g = read('en/school-grades/guide.html');
-  const m = g.match(/<div class="table-wrap" data-scroll-label="([^"]+)">\s*<table>/);
+  const m = g.match(/<div class="table-wrap" data-scroll-label="([^"]+)">\s*<table class="stack">/);
   assert.ok(m, 'school names table');
   assert.ok(g.includes(`id="${m[1]}"`), m[1]);
   assert.match(g, /<script src="\.\.\/\.\.\/scroll-box\.js"><\/script>/);
@@ -172,11 +172,11 @@ test('箱の属性: あふれている時だけ 3 つを付け、あふれなく
   assert.equal(attrs.get('data-scroll-label'), 'h-names');
 });
 
-// 型 A（yorozu-plans D896・Q-1138）: <main> の最初の段落は答えの文。「▶ Open…」のリンクはその後ろ。2 つ目の段落（This page covers…）は答えの文が代わるので消した
+// 型 A（yorozu-plans D896・Q-1138）: <main> の最初の段落は答えの文。「Open…」のリンクはその後ろ。2 つ目の段落（This page covers…）は答えの文が代わるので消した
 test('英語の学年の使い方: 最初の段落は答えの文、リンクはその後ろ', () => {
   const main = read('en/school-grades/guide.html').split('<main')[1];
   const first = main.match(/<p[^>]*>([\s\S]*?)<\/p>/)[1];
   assert.equal(first, 'In Japan, children born from 2 April to 1 April of the next year are in the same grade. School is 6 years of elementary school, 3 of junior high and 3 of high school.');
-  assert.ok(main.indexOf(first) < main.indexOf('▶ Open the Japan school grades chart'));
+  assert.ok(main.indexOf(first) < main.indexOf('Open the Japan school grades chart'));
   assert.ok(!main.includes('This page covers'));
 });
