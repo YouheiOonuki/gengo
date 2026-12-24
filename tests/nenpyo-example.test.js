@@ -14,7 +14,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const KEY = 'gengo_nenpyo';
 
 function makeEl() {
-  const data = { textContent: '', innerHTML: '', hidden: false, value: '', checked: false, disabled: false, dataset: {}, className: '', style: {}, listeners: {} };
+  const data = { textContent: '', innerHTML: '', hidden: false, value: '', checked: false, disabled: false, dataset: {}, className: '', style: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, listeners: {} };
   return new Proxy(function () {}, {
     get(t, p) {
       if (p in data) return data[p];
@@ -38,11 +38,13 @@ function openPage(saved) {
     addEventListener: (type, fn) => { (docListeners[type] = docListeners[type] || []).push(fn); },
     createElement: () => makeEl(),
     body: makeEl(),
+    documentElement: makeEl(),
   };
   const bar = { text: null };
   const sb = {
     document: doc,
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+    addEventListener: () => {}, scrollBy: () => {},
     setTimeout: (fn) => { fn(); return 0; }, clearTimeout: () => {},
     console,
   };
@@ -77,6 +79,9 @@ test('開いた時（入力も保存も無い）、例の家族の年表と例�
   const ex = openPage();
   const own = openPage(N.example(thisYear));
   assert.equal(ex.$('np-example').hidden, false);
+  // 面の 1 行（紙の枚数は本物の画面でだけ数えられる）と年の範囲
+  assert.match(ex.$('made').innerHTML, /<span>4人 × 30年<\/span>$/);
+  assert.equal(ex.$('years').textContent, thisYear + '〜' + (thisYear + 29) + '年');
   assert.equal(ex.$('np-example').textContent, '例: 父 41 歳（定年 65）・母 39 歳・長女 11 歳・長男 8 歳の場合');
   assert.equal(own.$('np-example').hidden, true);
   assert.equal(own.$('np-example').textContent, '');

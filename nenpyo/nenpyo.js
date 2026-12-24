@@ -134,9 +134,18 @@
   $('credit').addEventListener('change', render);
 
   // ---- 年表 ----
-  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print', text: 'fixbar-text', onClick: doPrint });
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print', jump: 'result-card', text: 'fixbar-text', onClick: doPrint });
 
+  // 折りたたみの設定は、狭い幅では見本の下に在る。見本の行の高さが替わっても、触っている欄が動かないようにする
+  // （Safari は自分で直さず、押した四角に focus も移さないので、最後に触った物で測る）
+  var hand = null;
+  ['input', 'change', 'click'].forEach(function (t) { document.addEventListener(t, function (e) { hand = e.target; }, true); });
   function render() {
+    var a = hand && hand.isConnected && hand.closest('.v3-make') ? hand : null, y = a && a.getBoundingClientRect().top;
+    draw();
+    if (a && a.getClientRects().length) window.scrollBy(0, a.getBoundingClientRect().top - y);
+  }
+  function draw() {
     var ex = exampleOn();
     var people = (ex ? EX : st).people.map(function (p, i) {
       var label = p.name.trim() || (i + 1) + ' 人目';
@@ -155,7 +164,7 @@
     var hasFamily = events.length > 0;
 
     $('np-head').innerHTML = '<tr><th scope="col">年</th>' + people.map(function (p) { return '<th scope="col">' + esc(p.label) + '</th>'; }).join('') +
-      (hasFamily ? '<th scope="col">家の予定</th>' : '') + '</tr>';
+      (hasFamily ? '<th scope="col" class="np-f">家の予定</th>' : '') + '</tr>';
     $('np-body').innerHTML = rows.map(function (r) {
       var mark = r.cells.some(function (c) { return c.events.length; }) || r.family.length;
       return '<tr' + (r.year === thisYear ? ' class="me"' : '') + '><th scope="row"><span class="np-y">' + r.year + '</span><span class="np-w">' + esc(eraYears(r.year)) + '</span></th>' +
@@ -164,7 +173,7 @@
           return '<td' + (c.events.length ? ' class="ev"' : '') + '><span class="np-age">' + (c.age === 0 ? '0 歳' : c.age + ' 歳') + (c.grade ? ' <span class="np-g">' + esc(c.grade) + '</span>' : '') + '</span>' +
             (c.events.length ? '<span class="np-e">' + c.events.map(esc).join('<br>') + '</span>' : '') + '</td>';
         }).join('') +
-        (hasFamily ? '<td' + (r.family.length ? ' class="ev"' : '') + '>' + r.family.map(esc).join('<br>') + '</td>' : '') +
+        (hasFamily ? '<td class="np-f' + (r.family.length ? ' ev' : '') + '">' + r.family.map(esc).join('<br>') + '</td>' : '') +
         '</tr>' + (mark ? '' : '');
     }).join('');
     $('np-example').hidden = !ex;
@@ -173,6 +182,12 @@
     }).join('・') + 'の場合' : '';
     $('sheet-title').textContent = '家族の年表（' + st.start + '〜' + (st.start + st.span - 1) + '年）';
     $('credit-line').hidden = !$('credit').checked;
+    drawPaper();
+    var born = people.filter(function (p) { return p.birth; }).length;
+    var made = N.madeOf(pages(), born, st.span);
+    $('made').innerHTML = made.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    $('years').textContent = st.start + '〜' + (st.start + st.span - 1) + '年';
+    $('result-card').classList.toggle('is-example', ex);
 
     var opts = [];
     if (st.school) opts.push('学校');
@@ -184,9 +199,46 @@
       'opt-events': opts.length ? opts.join('・') : 'なし',
       'opt-family': events.length + ' 件'
     });
-    var named = ex ? 0 : people.filter(function (p) { return p.birth; }).length;
-    bar.set(named ? '印刷する（' + named + ' 人・' + st.span + ' 年分）' : '');
+    bar.set(!ex && born ? made.join('') : '');
     window.yzUsed?.();
+  }
+
+  // 出来上がりの見本: 紙と同じ中身を、画面の字の大きさで組む。題は見出しにしない（画面の h1 は 1 つ）
+  function drawPaper() {
+    $('paper').innerHTML = '<p class="v3-side">横にスクロール</p><p class="np-title">' + esc($('sheet-title').textContent) + '</p>' +
+      ($('np-example').hidden ? '' : '<p class="np-small">' + esc($('np-example').textContent) + '</p>') +
+      '<table class="np-table"><thead>' + $('np-head').innerHTML + '</thead><tbody>' + $('np-body').innerHTML.replace(/(np-age">\d+) /g, '$1&nbsp;').replace(/入学/g, '<wbr>$&').replace(/（[^（）<>]{1,8}）/g, '<wbr><span class="np-nb">$&</span>') + '</tbody></table>' +
+      '<p class="np-small">' + esc($('np-note').textContent) + '</p>' + ($('credit-line').hidden ? '' : '<p class="np-small np-credit">' + esc($('credit-line').textContent) + '</p>');
+    cutPaper();
+  }
+  // 見本は、狭い幅では初めの 10 年まで（下の設定まで遠くならないように）。ボタンで全部出す
+  var SHOW = 10, whole = false;
+  function cutPaper() {
+    var paper = $('paper'), rest = st.span - SHOW;
+    if (rest > 0) Array.prototype.forEach.call(paper.querySelectorAll('tbody tr:nth-child(n + ' + (SHOW + 1) + '), .np-table ~ *'), function (e) { e.classList.add('is-more'); });
+    paper.classList.toggle('is-cut', rest > 0 && !whole);
+    markWide();
+    $('more').hidden = rest <= 0;
+    $('more').textContent = whole ? '折りたたむ' : '残り ' + rest + ' 年を表示';
+    $('more').setAttribute('aria-expanded', String(whole));
+  }
+  function markWide() {
+    var paper = $('paper');
+    paper.classList.remove('is-wide');
+    paper.classList.toggle('is-wide', paper.scrollWidth > paper.clientWidth + 1);
+  }
+  window.addEventListener('resize', markWide);
+  $('more').addEventListener('click', function () { whole = !whole; cutPaper(); });
+  // 紙の枚数: 紙と同じ幅・同じ字で組んで、行の高さから数える
+  function pages() {
+    var sheet = $('sheet');
+    sheet.classList.add('is-measure');
+    var top = sheet.getBoundingClientRect().top, head = $('np-head').offsetHeight;
+    var box = function (e, h) { var r = e.getBoundingClientRect(); return { top: r.top - top, bottom: r.bottom - top, head: h }; };
+    var units = [box($('sheet-title'), 0)].concat(Array.prototype.map.call($('np-body').rows, function (r) { return box(r, head); }), box($('np-note'), 0));
+    if (!$('credit-line').hidden) units.push(box($('credit-line'), 0));
+    sheet.classList.remove('is-measure');
+    return N.pageCount(units, N.A4_INNER);
   }
   function doPrint() { window.print(); }
   $('print').addEventListener('click', doPrint);
@@ -219,4 +271,5 @@
   });
 
   renderPeople(); renderEvents(); syncOpts(); render();
+  document.documentElement.classList.remove('js-loading');
 })();

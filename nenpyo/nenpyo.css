@@ -1,41 +1,69 @@
-/* 家族の年表（nenpyo/）だけの見た目。色・字・間隔は皮のトークンを使う */
-.np-person, .np-event { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 var(--sp-3); border-bottom: 1px dashed var(--border); margin-bottom: var(--sp-3); }
+/* 家族の年表（nenpyo/）だけの見た目。色・字・間隔は皮（../skin-v3.css の main.v3-make）のトークンを使う */
+
+/* 主な入力: 家族 1 人が 1 組（呼び名・生年月日・定年） */
+.np-person, .np-event { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 var(--sp-3); border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3); }
 .np-person .field, .np-event .field { margin-bottom: var(--sp-3); }
 .np-name { flex: 0 1 7.5rem; }
-.np-birth { flex: 1 1 12rem; }
-.np-retire { flex: 0 1 8rem; }
-.np-name input, .np-birth input, .np-retire input, .np-event input { width: 100%; max-width: 100%; }
-.np-err { display: block; min-height: 1.1em; font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
+.np-birth { flex: 1 1 11rem; }
+.np-retire { flex: 0 1 7.5rem; }
+:is(.np-name, .np-birth, .np-retire, .np-event) input { width: 100%; max-width: 100%; }
+.np-err { display: block; margin-top: 6px; min-height: 1.6em; line-height: 1.6; font-size: var(--fs-s); color: var(--muted); }
 .np-err.bad { color: var(--error); font-weight: 700; }
-.np-del { min-width: var(--tap); margin-bottom: var(--sp-3); }
-.np-row-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }   /* 下の「印刷する」との間 8px（Q-470） */
-.np-row-btns .btn { line-height: 1.4; }   /* 共通の font: inherit で行間 1.7 になった分を戻す（3 画面以内: SCREEN 2 章） */
-.np-controls label.inline, #opt-events label.inline { display: flex; }
+.np-del { min-width: var(--tap); margin: calc(1.65em + var(--sp-1)) 0 var(--sp-3) auto; }   /* 名の行の分だけ下げて、欄と同じ高さに置く */
+.np-row-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.np-event .field { flex: 1 1 11rem; }
+.np-event .field:first-child { flex: 0 1 7.5rem; }
+.fixed-bar.v3-pin > button { max-width: none; }
+#opt-events label.inline { display: flex; }
+body:has(> .v3-make) { overflow-anchor: none; }   /* 触っている欄の位置は nenpyo.js の render が保つ */
 
-.example-line { margin: 0 0 var(--sp-2); font-size: var(--fs-s); color: var(--muted); }   /* 例の家族で年表を出している間だけ（Q-2201） */
-
+/* 年表。紙（.np-paper）と画面の見本（.np-sample）で同じ中身を使う */
 .np-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.np-table th, .np-table td { border: 1px solid var(--border); padding: var(--sp-1); vertical-align: top; line-height: 1.3; font-size: var(--fs-s); }
-.np-table thead th { background: var(--bg-2); white-space: nowrap; }
-.np-table tbody th { white-space: nowrap; text-align: left; }
+.np-table th, .np-table td { border: 1px solid var(--border); padding: var(--sp-1); vertical-align: top; line-height: 1.3; text-align: left; }
+.np-table thead th { background: var(--bg-2); }
+.np-table tbody th { white-space: nowrap; }
 .np-y { display: block; font-weight: 700; }
-.np-w { display: block; font-size: var(--fs-s); color: var(--muted); font-weight: 400; line-height: 1.2; }   /* 12px 以上（REVIEW C9） */
+.np-w { display: block; color: var(--muted); font-weight: 400; line-height: 1.2; }
 .np-age { white-space: nowrap; }
-.np-g { color: var(--muted); font-size: var(--fs-s); }
-@media screen and (max-width: 600px) { .np-table th, .np-table td, .np-w, .np-g, .np-e { font-size: 0.8rem; } .np-table th, .np-table td { padding-block: 0.125rem; } }
-/* スマホでは年と和暦を 1 行に並べて、30 年分の行を低くする（3 画面以内: SCREEN 2 章） */
-@media screen and (max-width: 600px) { .np-table .np-y, .np-table .np-w { display: inline; } .np-table .np-w { margin-left: 0.4em; } }
-.np-e { display: block; font-weight: 700; color: var(--accent); font-size: var(--fs-s); }
+.np-g { color: var(--muted); }
+.np-e { display: block; font-weight: 700; color: var(--accent); }
 .np-table td.ev { background: var(--accent-soft); }
 .np-table tr.me > th { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-@media print {
-  .np-w { line-height: inherit; }
-  @page { size: A4 portrait; margin: 10mm; }
-  .np-table th, .np-table td { font-size: 8pt; padding: 0.4mm 1mm; }
-  .np-w, .np-g { font-size: 6.8pt; color: #333; }
-  .np-e { font-size: 7.4pt; color: #000; }
-  .np-table td.ev { background: #ececec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .np-table tr { break-inside: avoid; }
-  .np-table thead { display: table-header-group; }
+/* 画面の見本: 字は 15px */
+.np-sample { --accent: #14181b; --accent-soft: #ececec; --bg-2: #eeeeee; }
+.np-sample .np-table :is(th, td) { font-size: 15px; }
+.np-sample .np-table :is(thead th, .np-f) { word-break: normal; overflow-wrap: anywhere; }
+.np-sample thead th { min-width: 3.2em; }
+.np-sample .np-f { min-width: 7em; }   /* 家の予定 */
+@media screen and (min-width: 961px) { .np-sample .np-nb { white-space: nowrap; } }
+.is-example .result-big::before { content: '例'; display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); font-size: 16px; line-height: 1.5; vertical-align: middle; }
+.np-title { font-size: 20px; font-weight: 700; line-height: 1.4; text-align: center; margin-bottom: var(--sp-2); }
+.np-small { font-size: 15px; line-height: 1.5; color: var(--muted); word-break: auto-phrase; }
+.np-small + .np-table { margin-top: var(--sp-2); }
+.np-table + .np-small { margin-top: var(--sp-2); }
+.np-credit { text-align: right; margin-top: var(--sp-1); }
+.v3-sample > .btn { margin-top: var(--sp-3); }
+@media screen and (max-width: 960.98px) {
+  .v3-paper.np-sample { padding: var(--sp-4) 6px; }
+  .np-sample .np-table :is(th, td) { padding: 4px 3px; }
+  .np-sample .np-age { white-space: normal; }
+  .np-title { font-size: 18px; }
 }
+
+/* 紙。枚数を測る間（.is-measure。A4 の余白の内の幅）も、印刷と同じ値で組む */
+@media screen { .np-paper { display: none; } .np-paper.is-measure { display: block; position: absolute; left: 0; top: 0; width: 190mm; visibility: hidden; } }
+.np-paper { --text: #000; --muted: #333; --accent: #000; --accent-soft: #f2f2f2; --border: #888; --bg-2: #eee; --fs-s: 0.875rem; color: #000; }
+.np-paper .hayami-title { font-size: 14pt; font-weight: 800; line-height: 1.4; margin: 0 0 3mm; padding-bottom: 0.4rem; }
+.np-paper .example-line { margin: 0 0 var(--sp-2); font-size: var(--fs-s); color: var(--muted); }
+.np-paper .np-table :is(th, td) { font-size: 8pt; padding: 0.4mm 1mm; }
+.np-paper .np-table thead th { font-size: 8.5pt; white-space: nowrap; }
+.np-paper .np-w { line-height: inherit; }
+.np-paper :is(.np-w, .np-g) { font-size: 6.8pt; color: #333; }
+.np-paper .np-e { font-size: 7.4pt; color: #000; }
+.np-paper .np-table td.ev { background: #ececec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.np-paper .np-table tr { break-inside: avoid; }
+.np-paper .np-table thead { display: table-header-group; }
+.np-paper .gk-foot { font-size: 8pt; color: #333; margin-top: 0.3rem; }
+.np-paper .credit { font-size: 7.5pt; color: #333; margin-top: 0.3rem; }
+@media print { body:has(> .np-paper) > :not(.np-paper) { display: none !important; } }
