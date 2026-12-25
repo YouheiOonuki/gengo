@@ -90,3 +90,39 @@ test('「横にスクロール」は、表が見本に入らない時だけ、�
     }
   } finally { await b.close(); }
 });
+
+test('日付の欄は max を持つ（無いと、8 けたを続けて打った時に年が 6 けたになって空になる）', () => {
+  for (const file of ['en/school-grades/index.html']) {
+    const inputs = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').match(/<input type="date"[^>]*>/g);
+    assert.ok(inputs.length);
+    for (const t of inputs) assert.match(t, / max="2099-12-31"/);
+  }
+});
+
+test('splitColumns・pageCount: 1 枚に入らない列は次の紙から', () => {
+  assert.deepEqual(N.splitColumns([10, 10, 10], 30), [3]);
+  assert.deepEqual(N.splitColumns([10, 10, 10, 10], 30), [2, 2]);
+  assert.equal(N.pageCount([{ top: 0, bottom: 20, head: 5 }, { top: 20, bottom: 40, head: 5, next: true }], 100), 2);
+});
+test('紙: 縮めても入らない人の列は次の紙へ。年の列はどの紙にも出し、面の枚数は刷った枚数と同じ', { skip: !hasPw && 'playwright が無い' }, async () => {
+  const b = await require('playwright').chromium.launch();
+  try {
+    const p = await b.newPage();
+    await p.route(/^https?:/, (r) => r.abort());
+    const url = require('node:url').pathToFileURL(path.join(__dirname, '..', 'nenpyo', 'index.html')).href;
+    for (const [n, len, span, split] of [[4, 2, 30, false], [8, 6, 40, false], [8, 12, 30, true], [8, 12, 60, true]]) {
+      await p.goto(url);
+      const names = Array.from({ length: n }, (_, i) => 'あいうえおかきくけこさ'.slice(0, len - 1) + (i + 1));
+      await p.evaluate((s) => localStorage.setItem('gengo_nenpyo', JSON.stringify(s)), { start: 2026, span, people: names.map((name, i) => ({ name, birth: (1950 + i * 9) + '-06-10', retire: '' })), events: [] });
+      await p.reload();
+      await p.evaluate(() => { const c = document.getElementById('credit'); c.click(); c.click(); });   // 描き直しても、分けた表が残らない
+      const r = await p.evaluate(() => ({ made: document.getElementById('made').textContent,
+        tables: [...document.querySelectorAll('#sheet table')].map((t) => ({ head: [...t.tHead.rows[0].cells].map((c) => c.textContent), rows: t.tBodies[0].rows.length })) }));
+      assert.equal(r.tables.length > 1, split, n + '人 ' + len + '字');
+      assert.deepEqual(r.tables.flatMap((t) => t.head.slice(1)), names);
+      r.tables.forEach((t) => { assert.equal(t.head[0], '年'); assert.equal(t.rows, span); });
+      const pdf = (await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+      assert.equal(Number(r.made.match(/A4 (\d+)枚/)[1]), (pdf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length, n + '人 ' + len + '字 ' + span + '年');
+    }
+  } finally { await b.close(); }
+});
