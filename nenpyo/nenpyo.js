@@ -183,6 +183,7 @@
     $('sheet-title').textContent = '家族の年表（' + st.start + '〜' + (st.start + st.span - 1) + '年）';
     $('credit-line').hidden = !$('credit').checked;
     drawPaper();
+    split();
     var born = people.filter(function (p) { return p.birth; }).length;
     var made = N.madeOf(pages(), born, st.span);
     $('made').innerHTML = made.map(function (t) { return '<span>' + t + '</span>'; }).join('');
@@ -229,16 +230,48 @@
   }
   window.addEventListener('resize', markWide);
   $('more').addEventListener('click', function () { whole = !whole; cutPaper(); });
-  // 紙の枚数: 紙と同じ幅・同じ字で組んで、行の高さから数える
-  function pages() {
-    var sheet = $('sheet');
+  // ブラウザは表を 1.5 分の 1 までしか縮めないので、それより広い表は右の列が紙から切れる。年の列を付けて、列を次の紙へ分ける
+  var SHRINK = 1.5;
+  function split() {
+    var sheet = $('sheet'), t = $('np-table');
+    Array.prototype.forEach.call(sheet.querySelectorAll('.np-next'), function (e) { e.remove(); });
     sheet.classList.add('is-measure');
-    var top = sheet.getBoundingClientRect().top, head = $('np-head').offsetHeight;
+    var max = sheet.clientWidth * SHRINK, wide = t.offsetWidth > max;
+    var w = wide && Array.prototype.map.call($('np-head').rows[0].cells, function (c) { return c.getBoundingClientRect().width; });
+    sheet.classList.remove('is-measure');
+    if (!wide) return;
+    var all = t.cloneNode(true), at = t, from = 1;
+    all.removeAttribute('id');
+    Array.prototype.forEach.call(all.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
+    N.splitColumns(w.slice(1), max - w[0]).forEach(function (n, i) {
+      var part = i ? all.cloneNode(true) : t, to = from + n;
+      Array.prototype.forEach.call(part.rows, function (r) {
+        for (var k = r.cells.length - 1; k > 0; k--) if (k < from || k >= to) r.deleteCell(k);
+      });
+      if (i) { part.classList.add('np-next'); at.after(part); }
+      at = part;
+      from = to;
+    });
+  }
+
+  // 紙の枚数: 紙と同じ幅・同じ字で組んで、行の高さから数える。幅が入らない時は紙が縮むので、その分だけ広い幅で組む
+  function pages() {
+    var sheet = $('sheet'), H = N.A4_INNER;
+    sheet.classList.add('is-measure');
+    var W = sheet.clientWidth, wide = Math.min(W * SHRINK, sheet.scrollWidth);
+    if (wide > W) { sheet.style.width = wide - 0.5 + 'px'; H *= wide / W; }   // 縮める時、紙の内の幅は端数が切り捨てられる
+    var top = sheet.getBoundingClientRect().top;
     var box = function (e, h) { var r = e.getBoundingClientRect(); return { top: r.top - top, bottom: r.bottom - top, head: h }; };
-    var units = [box($('sheet-title'), 0)].concat(Array.prototype.map.call($('np-body').rows, function (r) { return box(r, head); }), box($('np-note'), 0));
+    var units = [box($('sheet-title'), 0)];
+    Array.prototype.forEach.call(sheet.querySelectorAll('table'), function (t) {
+      var head = t.tHead.offsetHeight;
+      Array.prototype.forEach.call(t.tBodies[0].rows, function (r, i) { units.push(Object.assign(box(r, head), { next: !i && t.classList.contains('np-next') })); });
+    });
+    units.push(box($('np-note'), 0));
     if (!$('credit-line').hidden) units.push(box($('credit-line'), 0));
     sheet.classList.remove('is-measure');
-    return N.pageCount(units, N.A4_INNER);
+    sheet.style.width = '';
+    return N.pageCount(units, H);
   }
   function doPrint() { window.print(); }
   $('print').addEventListener('click', doPrint);

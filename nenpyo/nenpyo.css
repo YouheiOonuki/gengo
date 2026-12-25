@@ -53,8 +53,9 @@ body:has(> .v3-make) { overflow-anchor: none; }   /* 触っている欄の位置
 }
 
 /* 紙。枚数を測る間（.is-measure。A4 の余白の内の幅）も、印刷と同じ値で組む */
-@media screen { .np-paper { display: none; } .np-paper.is-measure { display: block; position: absolute; left: 0; top: 0; width: 190mm; visibility: hidden; } }
+@media screen { .np-paper { display: none; } .np-paper.is-measure { display: block; position: absolute; left: 0; top: 0; width: 190mm; visibility: hidden; text-rendering: geometricPrecision; } }
 .np-paper { --text: #000; --muted: #333; --accent: #000; --accent-soft: #f2f2f2; --border: #888; --bg-2: #eee; --fs-s: 0.875rem; color: #000; }
+.np-paper .table-wrap { overflow: visible; }
 .np-paper .hayami-title { font-size: 14pt; font-weight: 800; line-height: 1.4; margin: 0 0 3mm; padding-bottom: 0.4rem; }
 .np-paper .example-line { margin: 0 0 var(--sp-2); font-size: var(--fs-s); color: var(--muted); }
 .np-paper .np-table :is(th, td) { font-size: 8pt; padding: 0.4mm 1mm; }
@@ -65,6 +66,7 @@ body:has(> .v3-make) { overflow-anchor: none; }   /* 触っている欄の位置
 .np-paper .np-table td.ev { background: #ececec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .np-paper .np-table tr { break-inside: avoid; }
 .np-paper .np-table thead { display: table-header-group; }
+.np-paper .np-next { break-before: page; }   /* 幅が入らず列で分けた表の、2 枚目から */
 .np-paper .gk-foot { font-size: 8pt; color: #333; margin-top: 0.3rem; }
 .np-paper .credit { font-size: 7.5pt; color: #333; margin-top: 0.3rem; }
 @media print { body:has(> .np-paper) > :not(.np-paper) { display: none !important; } }
