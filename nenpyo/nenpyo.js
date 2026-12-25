@@ -205,7 +205,7 @@
 
   // 出来上がりの見本: 紙と同じ中身を、画面の字の大きさで組む。題は見出しにしない（画面の h1 は 1 つ）
   function drawPaper() {
-    $('paper').innerHTML = '<p class="v3-side">横にスクロール</p><p class="np-title">' + esc($('sheet-title').textContent) + '</p>' +
+    $('paper').innerHTML = '<p class="np-title">' + esc($('sheet-title').textContent) + '</p>' +
       ($('np-example').hidden ? '' : '<p class="np-small">' + esc($('np-example').textContent) + '</p>') +
       '<table class="np-table"><thead>' + $('np-head').innerHTML + '</thead><tbody>' + $('np-body').innerHTML.replace(/(np-age">\d+) /g, '$1&nbsp;').replace(/入学/g, '<wbr>$&').replace(/（[^（）<>]{1,8}）/g, '<wbr><span class="np-nb">$&</span>') + '</tbody></table>' +
       '<p class="np-small">' + esc($('np-note').textContent) + '</p>' + ($('credit-line').hidden ? '' : '<p class="np-small np-credit">' + esc($('credit-line').textContent) + '</p>');
@@ -222,10 +222,10 @@
     $('more').textContent = whole ? '折りたたむ' : '残り ' + rest + ' 年を表示';
     $('more').setAttribute('aria-expanded', String(whole));
   }
+  // 「横にスクロール」は、表が見本に入らない時だけ、紙の外（上）に出す
   function markWide() {
     var paper = $('paper');
-    paper.classList.remove('is-wide');
-    paper.classList.toggle('is-wide', paper.scrollWidth > paper.clientWidth + 1);
+    $('side').hidden = paper.scrollWidth <= paper.clientWidth + 1;
   }
   window.addEventListener('resize', markWide);
   $('more').addEventListener('click', function () { whole = !whole; cutPaper(); });
