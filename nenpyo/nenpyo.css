@@ -31,6 +31,7 @@ body:has(> .v3-make) { overflow-anchor: none; }   /* 触っている欄の位置
 .np-table tr.me > th { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* 画面の見本: 字は 15px */
+.np-side { margin-bottom: var(--sp-2); font-size: 15px; line-height: 1.5; color: var(--muted); }
 .np-sample { --accent: #14181b; --accent-soft: #ececec; --bg-2: #eeeeee; }
 .np-sample .np-table :is(th, td) { font-size: 15px; }
 .np-sample .np-table :is(thead th, .np-f) { word-break: normal; overflow-wrap: anywhere; }

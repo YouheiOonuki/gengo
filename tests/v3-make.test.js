@@ -51,7 +51,7 @@ test('打つ間・設定を選ぶ間に、触っている欄が動かない。�
         assert.ok(Math.abs(await top(see) - y) <= 1, `${width}x${height} ${name}: ${y} → ${await top(see)}`);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}x${height} ${name}: 横にはみ出す`);
       };
-      if (width === 390) assert.ok(await p.evaluate(() => !document.getElementById('paper').classList.contains('is-wide')), '例の 4 人が見本に収まる');
+      if (width === 390) assert.ok(await p.isHidden('#side'), '例の 4 人が見本に収まる');
       await still('#name-0', () => put('#name-0', '父'), '呼び名（例が消える）');
       await still('#birth-0', () => put('#birth-0', '1985'), '生年月日の途中');
       await still('#birth-0', () => put('#birth-0', '昭和60年3月5日'), '生年月日');
@@ -61,6 +61,31 @@ test('打つ間・設定を選ぶ間に、触っている欄が動かない。�
       await still('#span', () => put('#span', '10', 'change'), '10 年分');
       await still('#pension', () => p.click('#pension'), '年金');
       await still('#credit', () => p.click('#credit'), '作成元');
+      await p.close();
+    }
+  } finally { await b.close(); }
+});
+
+test('「横にスクロール」は、表が見本に入らない時だけ、紙の外（上）に出る。印刷には出ない', { skip: !hasPw && 'playwright が無い' }, async () => {
+  assert.ok(html.indexOf('id="side"') < html.indexOf('id="paper"'));
+  const b = await require('playwright').chromium.launch();
+  try {
+    for (const width of [320, 390, 1280]) {
+      const p = await b.newPage({ viewport: { width, height: 844 } });
+      await p.route(/^https?:/, (r) => r.abort());
+      await p.goto(require('node:url').pathToFileURL(path.join(__dirname, '..', 'nenpyo', 'index.html')).href);
+      const see = () => p.evaluate(() => { const s = document.getElementById('side'), q = document.getElementById('paper'); return { shown: s.getClientRects().length > 0, over: q.scrollWidth > q.clientWidth + 1, above: s.getBoundingClientRect().bottom <= q.getBoundingClientRect().top, inside: q.textContent.includes('横にスクロール') || document.getElementById('sheet').textContent.includes('横にスクロール'), page: document.documentElement.scrollWidth <= innerWidth }; });
+      for (let i = 0; i < 8; i++) {
+        if (i) await p.click('#add-person');
+        await p.fill('#name-' + i, '家族' + i); await p.fill('#birth-' + i, (1950 + i * 9) + '-06-10');
+        const m = await see();
+        assert.equal(m.shown, m.over, `${width} ${i + 1} 人`);
+        assert.deepEqual([m.inside, m.page], [false, true], `${width} ${i + 1} 人`);
+      }
+      const m = await see();
+      if (width < 800) assert.deepEqual([m.shown, m.above], [true, true], String(width));
+      await p.emulateMedia({ media: 'print' });
+      assert.equal(await p.isVisible('#side'), false);
       await p.close();
     }
   } finally { await b.close(); }
